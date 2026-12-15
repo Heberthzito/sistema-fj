@@ -1,0 +1,26 @@
+# ---- Dados da empresa e dos funcionários: NUNCA vão para o GitHub ----
+modelos/
+saidas/
+programas/
+prints/
+Documentos_Gerados/
+*.xlsx
+*.xls
+*.csv
+*.docx
+*.doc
+*.pdf
+listas_empresas.json
+*.json
+tema_config.txt
+*.log
+
+# ---- Arquivos gerados ----
+build/
+dist/
+__pycache__/
+*.pyc
+*.exe
+*.novo
+*.parcial
+*.anterior

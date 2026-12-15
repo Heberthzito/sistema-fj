@@ -1,0 +1,114 @@
+SISTEMA UNIFICADO FJ (RH / SST / EPI / DP / HOLERITES)
+=====================================================
+
+Este é o Sistema Unificado com o antigo "Leitor de Holerites" (app Streamlit)
+integrado como a seção "Holerites" no menu lateral.
+
+Fluxo novo da folha de ponto
+  1. Menu "Holerites" > Abrir PDF (botão azul no topo).
+  2. Confira a tabela (clique na linha para marcar/desmarcar).
+  3. "Enviar para Depto Pessoal": os funcionários marcados (ou todos, se nenhum
+     estiver marcado) vão direto para a lista da Folha de Ponto, com as faltas.
+  4. Escolha Mês e Ano e clique em "Gerar Folhas de Ponto Unificadas".
+  Continua sendo possível exportar o PDF só com as páginas marcadas e o Excel completo.
+
+Gerar em lote por empresa (Depto Pessoal > aba "⚡ Gerar em Lote")
+  1. Na aba "Folha de Ponto", marque os funcionários de uma empresa/obra.
+  2. Em "Gerar em Lote", digite o nome da empresa e clique "Salvar marcados como lista".
+     As listas ficam salvas em listas_empresas.json (ao lado do programa).
+  3. Todo mês: clique "Abrir PDF dos holerites do mês" (ou abra na seção Holerites),
+     marque as empresas, escolha os documentos (Folha de Ponto, Declaração VR e VT,
+     Relação de Alocados, Holerites) e o mês, e clique "Gerar tudo".
+     Holerites: sai um Word por empresa só com as páginas dos funcionários da lista.
+  Os arquivos vão para saidas\DEZEMBRO 2026\ (por exemplo) com o nome
+  "Folha de Ponto - EMPRESA - DEZEMBRO.docx". Os botões de gerar um por um também
+  usam esse padrão de nome (a empresa vem do campo da Relação de Alocados).
+  "Marcar na Folha de Ponto" marca só os funcionários daquela lista.
+  Na seção Holerites, "Word dos marcados" separa e converte para Word só os marcados.
+  No Word, cada holerite entra como imagem da página (fica idêntico ao PDF; não precisa do Word instalado).
+
+Rodar pelo Python
+  pip install -r requirements.txt
+  python main.py
+
+Gerar o .exe
+  pyinstaller Sistema_Unificado_FJ.spec
+  Copie o .exe de dist\ para esta pasta (ele usa as pastas modelos\ e saidas\ ao lado dele).
+
+Estrutura do código
+  main.py              janela principal, menu lateral e cabeçalho
+  ui\aba_inicio.py     Início (resumo, atalhos e atividade recente)
+  ui\tarefas.py        gerações em segundo plano + barra de progresso
+  ui\componentes.py    ícones do menu e cartões de resumo
+  ui\tema.py           cores, fontes e helpers
+  ui\aba_sst.py        RH & SST
+  ui\aba_epi.py        Fichas de EPI
+  ui\aba_dp.py         Departamento Pessoal
+  ui\aba_holerites.py  Holerites (PDF)
+  (menu "Pix & Recibos": Comprovante Pix e Recibo Pgto; código em ui\aba_dp.py)
+  Relação Alocados: usa sempre modelos\Relação de funcionarios FJSP.docx, a menos que
+  você escolha outro (a escolha fica lembrada). "Editar modelo" abre o modelo no Word;
+  "Padrão" volta para o modelo FJSP.
+  core\holerites.py    leitura dos holerites (OCR opcional)
+  core\conversor_pdf.py conversão DOCX->PDF abrindo o Word uma vez só por lote
+  core\...             lógica que já existia (docx, ponto, faltas, feriados...)
+
+OCR: se um PDF vier escaneado, instale o Tesseract (C:\Program Files\Tesseract-OCR)
+e o Poppler (C:\poppler) e "pip install pytesseract pdf2image". Sem eles o
+sistema avisa quais páginas ficaram sem texto.
+
+Novidades do visual e desempenho
+  - Menu lateral com ícones, tela de Início e botão de ação principal no topo.
+  - Ctrl+K vai direto para a busca da seção aberta (EPI, Depto Pessoal, Holerites).
+  - Tudo que gera documentos roda em segundo plano com barra de progresso:
+    a janela não trava mais enquanto gera.
+  - Fichas de EPI: o Word abre uma única vez para o lote inteiro.
+  - Recarregar a lista de funcionários reaproveita os checkboxes (bem mais rápido).
+
+Fichas de EPI - funcionário novo
+  - Botão "+ Novo Funcionário" na tela Fichas de EPI: informe nome, data de
+    admissão e função (Servente, Pintor ou Encarregado de Obras).
+  - A ficha "FICHA EPI <NOME> -.docx" é criada em modelos\ a partir de
+    modelos\modelo_ficha_epi_base.docx e já aparece (marcada) na lista.
+  - "Função:" fica numa posição fixa na linha, então nenhuma das funções
+    passa da linha. Para trocar o layout, substitua modelo_ficha_epi_base.docx
+    por outra ficha de EPI preenchida.
+
+MODELOS NOVOS A PARTIR DE 01/01/2027
+- Até 31/12/2026 o programa usa os modelos antigos (arquivos "... - modelo antigo.docx" e a
+  pasta "modelos/fichas_epi - modelo antigo"). A partir de 01/01/2027 passa a usar os modelos
+  novos automaticamente (VR/VT, Folha de Ponto, certificados Pintor/Servente/Balancim, Fichas de EPI e Relação de Funcionários).
+  O botão 'Editar modelo' da Relação abre o modelo que está valendo na data.
+- A data fica em core/modelos_vigencia.py (DATA_INICIO_MODELOS_NOVOS).
+- Não apague os arquivos "modelo antigo" antes de 2027.
+
+PGR E PCMSO (menu "PGR" e "PCMSO")
+- Cada aba guarda o documento, mostra a situação (Em dia / Atenção 60 dias / Urgente 30 dias /
+  Vencido), a emissão, a validade e a data da última atualização no programa.
+- "Importar .docx": lê o documento, mostra as datas para conferir e guarda uma nova versão.
+  O arquivo original fica copiado em programas\PGR\originais (ou PCMSO) e os dados em
+  programas\programas.json. Não apague a pasta "programas".
+- "Editar datas": corrige emissão/validade (a última atualização passa a ser hoje).
+- "Gerar documento novo": tem o campo "Responsável pela empresa" (se mudar, escreva o novo nome; ele sai na
+  identificação e nas assinaturas e fica salvo) e um campo para anexar laudos (PDF, ex.: UniAnalysis). Eles vão para o
+  final do mesmo PDF do programa. A lista fica lembrada para a próxima vez; deixe vazia para não anexar.
+- Divergências: compara o PGR com as Ordens de Serviço (modelos de certificado Pintor, Servente e
+  Balancim que estão valendo na data), as fichas de EPI e o cadastro de funcionários; o PCMSO é
+  comparado com o PGR (funções, riscos e exames). Duplo clique marca "ciente".
+  Sinônimos de EPI e risco ficam em core\comparador_programas.py.
+- "Gerar documento novo": monta o programa no visual FJ com a capa escolhida (A Institucional,
+  B Faixa lateral, C Com foto) em saidas\Programas SST\. Com o Word instalado sai também o PDF,
+  com sumário e número de páginas atualizados. O texto técnico não é alterado.
+  O documento novo precisa ser assinado de novo pelo técnico / médico responsável.
+- "Ver as 3 capas (PDF)": gera uma prévia das três capas para escolher.
+- A tela de Início mostra o aviso de vencimento dos dois programas.
+
+ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do menu)
+- O sistema consulta as versões publicadas no GitHub (core/versao.py: REPO_GITHUB).
+  Ao abrir, ele verifica sozinho; se houver versão nova o botão fica verde.
+- Clicando, ele baixa o .exe novo, fecha, troca o programa e abre de novo.
+  Só o .exe é trocado: modelos, saidas, programas, listas e funcionarios.xlsx ficam como estão.
+  A versão anterior fica guardada como Sistema_Unificado_FJ.exe.anterior.
+- Publicar uma versão nova: enviar uma tag "v1.2.3" para o GitHub. O GitHub gera o .exe
+  sozinho (.github/workflows/publicar.yml) e publica. A versão aparece no rodapé do menu.
+- O .gitignore impede que modelos, planilhas, fichas, PDFs e JSONs de dados subam para o GitHub.

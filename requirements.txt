@@ -1,0 +1,14 @@
+customtkinter
+tkcalendar
+docxtpl
+python-docx
+pandas
+openpyxl
+holidays
+comtypes
+pdfplumber
+pypdf
+pyinstaller
+# Opcional (só para PDFs escaneados; precisa do Tesseract e do Poppler instalados):
+# pytesseract
+# pdf2image

@@ -1,0 +1,51 @@
+# Gera o Sistema_Unificado_FJ.exe no Windows do GitHub e publica como versão nova.
+# Dispara quando uma tag "v1.2.3" é enviada. O botão "Verificar atualizações"
+# do sistema baixa o .exe desta publicação.
+name: Publicar versão
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar bibliotecas
+        run: python -m pip install -r requirements.txt pypdfium2
+
+      - name: Gravar o número da versão
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          (Get-Content core/versao.py -Encoding utf8) -replace '^VERSAO = ".*"', "VERSAO = `"$v`"" |
+            Set-Content core/versao.py -Encoding utf8
+          Select-String -Path core/versao.py -Pattern '^VERSAO'
+
+      - name: Gerar o .exe
+        run: python -m PyInstaller --noconfirm --clean Sistema_Unificado_FJ.spec
+
+      - name: Testar se o .exe abre sem erro de importação
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Sistema_Unificado_FJ.exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { Get-Content erros_sistema.log -ErrorAction SilentlyContinue; throw "O programa fechou sozinho (código $($p.ExitCode))." }
+          Stop-Process -Id $p.Id -Force
+          Get-Process Sistema_Unificado_FJ -ErrorAction SilentlyContinue | Stop-Process -Force
+
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Sistema_Unificado_FJ.exe
+          generate_release_notes: false
