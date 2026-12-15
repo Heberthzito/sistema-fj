@@ -51,7 +51,7 @@ def _desenhar(nome, cor, tam=18):
         d.line(p((9.5, 2.5), (14.5, 2.5), (14.5, 5.5), (9.5, 5.5), (9.5, 2.5)), fill=cor, width=w, joint="curve")
         d.line(p((9, 11), (10.5, 12.5), (13, 9.5)), fill=cor, width=w, joint="curve")
         d.line(p((9, 16.5), (15, 16.5)), fill=cor, width=w)
-    elif nome == "pcmso":
+    elif nome in ("pcmso", "pcmso_beta"):
         # cruz médica dentro de um círculo
         d.ellipse([3 * u, 3 * u, 21 * u, 21 * u], outline=cor, width=w)
         d.line(p((12, 7.5), (12, 16.5)), fill=cor, width=w)

@@ -114,6 +114,15 @@ PGR BETA (menu "PGR Beta") – construtor do PGR, em teste
 - 4. EPIs pelo tipo (CA opcional) e EPCs · 5. Plano de ação: meses da vigência (mudou a emissão, o
   cronograma acompanha) · 6. Revisar e gerar: pendências e PDF de teste em saidas\Programas SST\Beta.
 
+PCMSO BETA (menu "PCMSO Beta") – em teste
+- Usa as funções, os riscos e os dados da empresa do PGR Beta. Rascunho em programas\beta\pcmso_rascunho.json;
+  o PCMSO oficial não é alterado.
+- 1. Base e médicos (datas, médico coordenador, examinadores) · 2. Exames por função, com sugestões
+  pelos riscos (sílica: RX OIT e espirometria; ruído: audiometria; solventes: hemograma; altura: ECG e
+  glicose) que você aceita ou recusa · 3. Plano anual · 4. Revisar e gerar.
+- "Gerar PDF para o médico" deixa o status "Aguardando aprovação do médico"; quando ele devolver assinado,
+  "Registrar PDF assinado" guarda o arquivo em programas\beta\pcmso_aprovados.
+
 ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do menu)
 - O sistema consulta as versões publicadas no GitHub (core/versao.py: REPO_GITHUB).
   Ao abrir, ele verifica sozinho; se houver versão nova o botão fica verde.

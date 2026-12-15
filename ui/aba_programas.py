@@ -274,7 +274,8 @@ class AbaProgramasMixin:
             for chave in ("mold_div", "mold_res", "mold_his", "mold_anx"):
                 if ui.get(chave) is not None:
                     ui[chave].configure(bg=fundo)
-        for chave, tree in (getattr(self, "_beta_ui", None) or {}).items():  # PGR Beta
+        betas = list((getattr(self, "_beta_ui", None) or {}).items()) + list((getattr(self, "_cb_ui", None) or {}).items())
+        for chave, tree in betas:  # PGR Beta e PCMSO Beta
             if chave.startswith("tree_"):
                 tree.tag_configure("par", background=alt)
                 tree.master.configure(bg=fundo)
