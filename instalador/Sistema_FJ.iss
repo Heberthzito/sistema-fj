@@ -44,7 +44,7 @@ Source: "..\LEIA-ME.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\modelos\*"; DestDir: "{app}\modelos"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall
 Source: "..\programas\*"; DestDir: "{app}\programas"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall skipifsourcedoesntexist
 Source: "..\funcionarios.xlsx"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
-Source: "..\tema_config.txt"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
+Source: "..\tema_config.txt"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall skipifsourcedoesntexist
 
 [Icons]
 Name: "{group}\{#AppNome}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\icone.ico"
