@@ -103,6 +103,17 @@ PGR E PCMSO (menu "PGR" e "PCMSO")
 - "Ver as 3 capas (PDF)": gera uma prévia das três capas para escolher.
 - A tela de Início mostra o aviso de vencimento dos dois programas.
 
+PGR BETA (menu "PGR Beta") – construtor do PGR, em teste
+- Monta o PGR por etapas num rascunho separado (programas\beta\pgr_rascunho.json).
+  O PGR oficial (menu "PGR") não é alterado.
+- "Começar do PGR atual" copia os dados do PGR importado; "Começar em branco" usa só os textos base.
+- 1. Identificação: "Buscar na Receita" preenche pelo CNPJ (BrasilAPI, precisa de internet).
+  O grau de risco sai do CNAE (NR-04) só para os CNAEs da área; confira. Validade = emissão + 1 ano.
+- 2. Funções (pode puxar quantidades do funcionarios.xlsx) · 3. Riscos com matriz 5x5: o nível sai sozinho;
+  nos quantitativos, a probabilidade é sugerida por medido ÷ limite (proposta, o técnico confirma).
+- 4. EPIs pelo tipo (CA opcional) e EPCs · 5. Plano de ação: meses da vigência (mudou a emissão, o
+  cronograma acompanha) · 6. Revisar e gerar: pendências e PDF de teste em saidas\Programas SST\Beta.
+
 ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do menu)
 - O sistema consulta as versões publicadas no GitHub (core/versao.py: REPO_GITHUB).
   Ao abrir, ele verifica sozinho; se houver versão nova o botão fica verde.

@@ -38,6 +38,7 @@ try:
     from ui.aba_holerites import AbaHoleritesMixin
     from ui.aba_inicio import AbaInicioMixin
     from ui.aba_programas import AbaProgramasMixin
+    from ui.aba_pgr_beta import AbaPGRBetaMixin
     from ui.tarefas import TarefasMixin
     from ui.atualizacao import AtualizacaoMixin
     from ui.componentes import icone_menu, icone_menu_ativo
@@ -53,12 +54,13 @@ try:
         ("epi", "Fichas de EPI", "Fichas de EPI", "Atualização mensal das fichas de EPI", "Segurança"),
         ("pgr", "PGR", "PGR – Gerenciamento de Riscos", "Documento, vencimento e comparação com as Ordens de Serviço", "Segurança"),
         ("pcmso", "PCMSO", "PCMSO – Controle Médico", "Exames por função, vencimento e comparação com o PGR", "Segurança"),
+        ("pgr_beta", "PGR Beta", "PGR Beta – Construtor do PGR", "Monte o PGR por etapas num rascunho separado (teste)", "Segurança"),
         ("dp", "Depto Pessoal", "Departamento Pessoal", "Ponto, VR/VT, relação de alocados e geração em lote por empresa", "Rotinas mensais"),
         ("holerites", "Holerites", "Leitor de Holerites", "Leia o PDF da folha e envie os dados direto para o DP", "Rotinas mensais"),
         ("recibos", "Pix & Recibos", "Comprovante Pix e Recibos", "Comprovante de pagamento Pix e recibo de pagamento", "Rotinas mensais"),
     ]
 
-    class SistemaUnificadoApp(AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaSSTMixin, AbaEPIMixin, AbaDPMixin, AbaLoteMixin, AbaHoleritesMixin, ctk.CTk):
+    class SistemaUnificadoApp(AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaDPMixin, AbaLoteMixin, AbaHoleritesMixin, ctk.CTk):
         def __init__(self):
             super().__init__()
 
@@ -153,6 +155,7 @@ try:
                 btn.pack(fill="x", padx=12, pady=2)
                 self.botoes_menu[chave] = btn
             self._definir_badge_menu("holerites", "novo")
+            self._definir_badge_menu("pgr_beta", "beta")
 
             # Rodapé do menu: pasta de destino + Dia/Noite
             rodape = ctk.CTkFrame(sidebar, fg_color="transparent")
@@ -246,6 +249,7 @@ try:
             self._setup_aba_dp()
             self._setup_aba_holerites()
             self._setup_aba_programas()
+            self._setup_aba_pgr_beta()
             self._setup_aba_inicio()
 
             self._secao_atual = None
@@ -292,6 +296,7 @@ try:
                 "recibos": ("Gerar documento da aba", self._gerar_recibos_aba_atual),
                 "pgr": ("Gerar documento", lambda: self._prog_dialogo_gerar("PGR")),
                 "pcmso": ("Gerar documento", lambda: self._prog_dialogo_gerar("PCMSO")),
+                "pgr_beta": ("Gerar PDF de teste", self._beta_gerar),
             }
 
         def _acao_principal_secao(self):

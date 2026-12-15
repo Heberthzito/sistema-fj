@@ -45,7 +45,7 @@ def _desenhar(nome, cor, tam=18):
                fill=cor, width=w, joint="curve")
         d.line(p((8.5, 8), (15.5, 8)), fill=cor, width=w)
         d.line(p((8.5, 12), (15.5, 12)), fill=cor, width=w)
-    elif nome == "pgr":
+    elif nome in ("pgr", "pgr_beta"):
         # prancheta com marcas de lista
         d.line(p((6, 4), (18, 4), (18, 21), (6, 21), (6, 4)), fill=cor, width=w, joint="curve")
         d.line(p((9.5, 2.5), (14.5, 2.5), (14.5, 5.5), (9.5, 5.5), (9.5, 2.5)), fill=cor, width=w, joint="curve")

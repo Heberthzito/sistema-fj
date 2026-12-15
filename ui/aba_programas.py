@@ -274,6 +274,10 @@ class AbaProgramasMixin:
             for chave in ("mold_div", "mold_res", "mold_his", "mold_anx"):
                 if ui.get(chave) is not None:
                     ui[chave].configure(bg=fundo)
+        for chave, tree in (getattr(self, "_beta_ui", None) or {}).items():  # PGR Beta
+            if chave.startswith("tree_"):
+                tree.tag_configure("par", background=alt)
+                tree.master.configure(bg=fundo)
 
     # ------------------------------------------------------------------ atualização da tela
     def _prog_atualizar(self, tipo):

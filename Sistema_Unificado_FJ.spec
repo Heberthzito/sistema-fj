@@ -6,6 +6,7 @@ binaries = []
 hiddenimports = ['babel.numbers', 'openpyxl', 'comtypes', 'comtypes.client',
                  'pdfplumber', 'pypdf', 'ui.aba_sst', 'ui.aba_epi', 'ui.aba_dp', 'ui.aba_lote', 'core.listas_empresas', 'ui.aba_holerites',
                  'ui.aba_programas', 'core.programas_sst', 'core.comparador_programas', 'core.gerador_programas',
+                 'ui.aba_pgr_beta', 'core.pgr_beta',
                  'ui.atualizacao', 'core.atualizador', 'core.versao']
 tmp_ret = collect_all('customtkinter')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
