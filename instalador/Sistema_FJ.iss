@@ -10,11 +10,13 @@ AppId={{6F3C2A9E-4B7D-4F51-9C2E-A1B2C3D4E5F6}
 AppName={#AppNome}
 AppVersion={#AppVersao}
 AppPublisher=FJ
-; O programa grava em modelos\, saidas\ e programas\ ao lado do .exe,
-; por isso instala na pasta do usuario (nao em Arquivos de Programas) e sem pedir admin.
-DefaultDirName={localappdata}\Programs\Sistema FJ
+; Instala em D:\Sistema FJ (ou C:\Sistema FJ se nao houver D:). Pede administrador
+; so para criar a pasta e liberar escrita para os usuarios: o programa grava em
+; modelos\, saidas\ e programas\ ao lado do .exe e se atualiza sozinho.
+DefaultDirName={code:PastaPadrao}
+UsePreviousAppDir=no
 DefaultGroupName={#AppNome}
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 DisableProgramGroupPage=yes
 OutputDir=..\dist
 OutputBaseFilename=Instalar_Sistema_FJ
@@ -32,7 +34,8 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "desktopicon"; Description: "Criar atalho na Área de Trabalho"; GroupDescription: "Atalhos:"
 
 [Dirs]
-Name: "{app}\saidas"
+Name: "{app}"; Permissions: users-modify
+Name: "{app}\saidas"; Permissions: users-modify
 
 [Files]
 ; O programa: sempre atualizado ao reinstalar.
@@ -53,4 +56,13 @@ Name: "{group}\Desinstalar {#AppNome}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppNome}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\icone.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppNome} agora"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppNome} agora"; Flags: nowait postinstall skipifsilent runasoriginaluser
+
+[Code]
+function PastaPadrao(Param: String): String;
+begin
+  if DirExists('D:\') then
+    Result := 'D:\Sistema FJ'
+  else
+    Result := ExpandConstant('{sd}\Sistema FJ');
+end;
