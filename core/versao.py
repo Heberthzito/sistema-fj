@@ -1,7 +1,7 @@
 """Versão do sistema e de onde vêm as atualizações.
 
-VERSAO é trocada automaticamente pelo GitHub quando uma versão nova é publicada
-(tag "v1.2.3"). Não precisa mexer aqui à mão.
+Para publicar uma versão nova: aumente VERSAO e envie para o GitHub (branch main).
+O GitHub gera o .exe e publica sozinho (.github/workflows/publicar.yml).
 """
 
 VERSAO = "1.0.0"

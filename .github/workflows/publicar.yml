@@ -1,11 +1,13 @@
 # Gera o Sistema_Unificado_FJ.exe no Windows do GitHub e publica como versão nova.
-# Dispara quando uma tag "v1.2.3" é enviada. O botão "Verificar atualizações"
-# do sistema baixa o .exe desta publicação.
+# Para publicar: aumente VERSAO em core/versao.py e envie para a main.
+# O botão "Verificar atualizações" do sistema baixa o .exe desta publicação.
 name: Publicar versão
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["core/versao.py"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,36 +18,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ler a versão
+        id: versao
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = python -c "import re;print(re.search(r'^VERSAO = \"(.+)\"', open('core/versao.py', encoding='utf-8').read(), re.M).group(1))"
+          "v=$v" >> $env:GITHUB_OUTPUT
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) { "existe=1" >> $env:GITHUB_OUTPUT; Write-Host "A versão $v já foi publicada." } else { "existe=0" >> $env:GITHUB_OUTPUT }
+          exit 0
+
       - uses: actions/setup-python@v5
+        if: steps.versao.outputs.existe == '0'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Instalar bibliotecas
+        if: steps.versao.outputs.existe == '0'
         run: python -m pip install -r requirements.txt pypdfium2
 
-      - name: Gravar o número da versão
-        shell: pwsh
-        run: |
-          $v = "${{ github.ref_name }}".TrimStart("v")
-          (Get-Content core/versao.py -Encoding utf8) -replace '^VERSAO = ".*"', "VERSAO = `"$v`"" |
-            Set-Content core/versao.py -Encoding utf8
-          Select-String -Path core/versao.py -Pattern '^VERSAO'
-
       - name: Gerar o .exe
+        if: steps.versao.outputs.existe == '0'
         run: python -m PyInstaller --noconfirm --clean Sistema_Unificado_FJ.spec
 
-      - name: Testar se o .exe abre sem erro de importação
+      - name: Testar se o .exe abre sem erro
+        if: steps.versao.outputs.existe == '0'
         shell: pwsh
         run: |
-          $p = Start-Process dist/Sistema_Unificado_FJ.exe -PassThru
-          Start-Sleep 20
-          if ($p.HasExited) { Get-Content erros_sistema.log -ErrorAction SilentlyContinue; throw "O programa fechou sozinho (código $($p.ExitCode))." }
-          Stop-Process -Id $p.Id -Force
+          $p = Start-Process dist/Sistema_Unificado_FJ.exe -WorkingDirectory dist -PassThru
+          Start-Sleep 25
+          if ($p.HasExited) { Get-Content dist/erros_sistema.log -ErrorAction SilentlyContinue; throw "O programa fechou sozinho (código $($p.ExitCode))." }
           Get-Process Sistema_Unificado_FJ -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          if (Test-Path dist/erros_sistema.log) { $log = Get-Content dist/erros_sistema.log -Raw; if ($log) { Write-Host "::warning::Erros registrados ao abrir (sem os modelos):"; Write-Host $log } }
 
       - name: Publicar
+        if: steps.versao.outputs.existe == '0'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.versao.outputs.v }}
+          name: Versão ${{ steps.versao.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          body: ${{ github.event.head_commit.message }}
           files: dist/Sistema_Unificado_FJ.exe
-          generate_release_notes: false

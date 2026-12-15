@@ -109,6 +109,6 @@ ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do men
 - Clicando, ele baixa o .exe novo, fecha, troca o programa e abre de novo.
   Só o .exe é trocado: modelos, saidas, programas, listas e funcionarios.xlsx ficam como estão.
   A versão anterior fica guardada como Sistema_Unificado_FJ.exe.anterior.
-- Publicar uma versão nova: enviar uma tag "v1.2.3" para o GitHub. O GitHub gera o .exe
+- Publicar uma versão nova: aumentar VERSAO em core/versao.py e enviar para o GitHub. Ele gera o .exe
   sozinho (.github/workflows/publicar.yml) e publica. A versão aparece no rodapé do menu.
 - O .gitignore impede que modelos, planilhas, fichas, PDFs e JSONs de dados subam para o GitHub.
