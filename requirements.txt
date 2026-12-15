@@ -9,6 +9,7 @@ comtypes
 pdfplumber
 pypdf
 pyinstaller
+certifi
 # Opcional (só para PDFs escaneados; precisa do Tesseract e do Poppler instalados):
 # pytesseract
 # pdf2image

@@ -13,6 +13,9 @@ tmp_ret = collect_all('tkcalendar')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('holidays')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+# certifi: certificados para o atualizador, caso os do Windows falhem.
+tmp_ret = collect_all('certifi')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 # pypdfium2: desenha as páginas dos holerites como imagem no Word.
 for _pac in ('pypdfium2', 'pypdfium2_raw'):
     tmp_ret = collect_all(_pac)

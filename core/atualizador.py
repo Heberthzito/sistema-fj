@@ -11,7 +11,9 @@ import json
 import os
 import subprocess
 import sys
+import ssl
 import tempfile
+import urllib.error
 import urllib.request
 
 from core.versao import REPO_GITHUB, TOKEN_LEITURA, VERSAO
@@ -50,20 +52,51 @@ def _requisicao(url: str, binario: bool = False):
     return urllib.request.Request(url, headers=cab)
 
 
+def _contextos_ssl():
+    """Primeiro os certificados do Windows; se falhar, os do pacote certifi."""
+    yield ssl.create_default_context()
+    try:
+        import certifi
+        yield ssl.create_default_context(cafile=certifi.where())
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _abrir(req):
+    ultimo = None
+    for ctx in _contextos_ssl():
+        try:
+            return urllib.request.urlopen(req, timeout=_TIMEOUT, context=ctx)
+        except urllib.error.HTTPError:
+            raise
+        except urllib.error.URLError as e:
+            ultimo = e
+            if not isinstance(getattr(e, "reason", None), ssl.SSLError):
+                break  # não é problema de certificado: não adianta tentar de novo
+    raise ultimo
+
+
+def _motivo(e) -> str:
+    motivo = getattr(e, "reason", e)
+    return f"{type(motivo).__name__}: {motivo}"
+
+
 def verificar():
     """Retorna dict com versao, notas, url e tamanho se houver versão nova; senão None."""
     if not configurado():
         raise ErroAtualizacao("O endereço das atualizações ainda não foi configurado.")
     url = f"https://api.github.com/repos/{REPO_GITHUB}/releases/latest"
     try:
-        with urllib.request.urlopen(_requisicao(url), timeout=_TIMEOUT) as r:
+        with _abrir(_requisicao(url)) as r:
             dados = json.load(r)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None  # nenhuma versão publicada ainda
         raise ErroAtualizacao(f"O GitHub respondeu com erro {e.code}.") from e
     except OSError as e:
-        raise ErroAtualizacao("Sem conexão com a internet (ou o GitHub não respondeu).") from e
+        raise ErroAtualizacao(
+            "Sem conexão com a internet (ou o GitHub não respondeu).\n\nDetalhe: " + _motivo(e)
+        ) from e
 
     tag = dados.get("tag_name", "")
     if _versao_tupla(tag) <= _versao_tupla(VERSAO):
@@ -92,7 +125,7 @@ def baixar(info: dict, progresso=None) -> str:
     total = info.get("tamanho") or 0
     feito = 0
     try:
-        with urllib.request.urlopen(_requisicao(info["url"], binario=True), timeout=_TIMEOUT) as r, \
+        with _abrir(_requisicao(info["url"], binario=True)) as r, \
                 open(parcial, "wb") as f:
             total = total or int(r.headers.get("Content-Length") or 0)
             while True:
@@ -108,7 +141,7 @@ def baixar(info: dict, progresso=None) -> str:
             os.remove(parcial)
         except OSError:
             pass
-        raise ErroAtualizacao("O download foi interrompido. Tente de novo.") from e
+        raise ErroAtualizacao("O download foi interrompido. Tente de novo.\n\nDetalhe: " + _motivo(e)) from e
     if total and feito != total:
         os.remove(parcial)
         raise ErroAtualizacao("O arquivo baixado veio incompleto. Tente de novo.")
