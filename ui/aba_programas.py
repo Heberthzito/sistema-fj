@@ -25,6 +25,51 @@ CORES_GRAVIDADE = {"Alta": ("#fee2e2", "#4c1d1d"), "Média": ("#fef3c7", "#4a3a1
 OPCOES_CAPA = {"A": "A · Institucional", "B": "B · Faixa lateral", "C": "C · Com foto"}
 
 
+def _desenhar_miniatura_capa(cv, letra, tipo, w, h):
+    """Desenho simplificado de cada capa, só para escolher (o documento real sai do Word)."""
+    azul, azul_claro, cinza, claro = "#1E3A5F", "#E8EEF5", "#55606E", "#93C5FD"
+    cv.create_rectangle(0, 0, w, h, fill="#ffffff", outline="")
+    if letra == "A":
+        cv.create_rectangle(0, 0, w, h * 0.21, fill=azul, outline="")
+        cv.create_line(w * .12, h * .09, w * .7, h * .09, fill="#ffffff", width=2)
+        cv.create_line(w * .12, h * .14, w * .5, h * .14, fill="#C9D6E8")
+        cv.create_text(w * .12, h * .40, text=tipo, anchor="w", fill=azul,
+                       font=(FONTE_PADRAO, 15 if len(tipo) <= 3 else 11, "bold"))
+        cv.create_line(w * .12, h * .50, w * .75, h * .50, fill=cinza)
+        cv.create_line(w * .12, h * .55, w * .4, h * .55, fill="#60A5FA", width=2)
+        for i in range(4):
+            y = h * (.70 + i * .06)
+            cv.create_rectangle(w * .12, y, w * .9, y + h * .045, fill=azul_claro, outline="")
+    elif letra == "B":
+        cv.create_rectangle(0, 0, w * .34, h, fill=azul, outline="")
+        cv.create_text(w * .07, h * .1, text="FJ", anchor="w", fill=claro, font=(FONTE_PADRAO, 8, "bold"))
+        cv.create_text(w * .06, h * .55, text=tipo, anchor="w", fill="#ffffff",
+                       font=(FONTE_PADRAO, 10 if len(tipo) <= 3 else 7, "bold"))
+        cv.create_text(w * .07, h * .9, text="2027", anchor="w", fill=claro, font=(FONTE_PADRAO, 7, "bold"))
+        cv.create_line(w * .42, h * .1, w * .85, h * .1, fill=cinza)
+        cv.create_line(w * .42, h * .38, w * .92, h * .38, fill=azul, width=3)
+        cv.create_line(w * .42, h * .44, w * .8, h * .44, fill=azul, width=3)
+        cv.create_line(w * .42, h * .50, w * .62, h * .50, fill="#60A5FA", width=2)
+        for i in range(4):
+            y = h * (.66 + i * .075)
+            cv.create_line(w * .42, y, w * .6, y, fill=cinza)
+            cv.create_line(w * .42, y + 5, w * .85, y + 5, fill="#333D4A", width=2)
+    else:
+        cv.create_rectangle(0, 0, w, h * .48, fill="#3B5B82", outline="")
+        # "foto": montanhas estilizadas
+        cv.create_polygon(0, h * .48, w * .35, h * .22, w * .6, h * .48, fill="#2B4A70", outline="")
+        cv.create_polygon(w * .4, h * .48, w * .75, h * .16, w, h * .4, w, h * .48, fill="#1E3A5F", outline="")
+        cv.create_oval(w * .7, h * .06, w * .82, h * .14, fill=claro, outline="")
+        cv.create_rectangle(0, h * .48, w, h * .5, fill="#60A5FA", outline="")
+        cv.create_text(w * .1, h * .6, text=tipo, anchor="w", fill=azul,
+                       font=(FONTE_PADRAO, 13 if len(tipo) <= 3 else 9, "bold"))
+        cv.create_line(w * .1, h * .69, w * .8, h * .69, fill=cinza)
+        for i in range(3):
+            y = h * (.78 + i * .06)
+            cv.create_rectangle(w * .1, y, w * .9, y + h * .04, fill=azul_claro, outline="")
+    cv.create_rectangle(0, 0, w - 1, h - 1, outline="#cbd5e1")
+
+
 def _abrir_arquivo(caminho):
     try:
         if sys.platform.startswith("win"):
@@ -105,6 +150,8 @@ class AbaProgramasMixin:
         ui["capa"] = ctk.CTkSegmentedButton(
             capa, values=list(OPCOES_CAPA.values()), height=30, font=(FONTE_PADRAO, 12),
             selected_color=COR_PRIMARIA, selected_hover_color=COR_PRIMARIA_HOVER,
+            unselected_color=COR_SECUNDARIA, unselected_hover_color=COR_SECUNDARIA_HOVER,
+            fg_color=COR_SECUNDARIA, text_color=("#1e293b", "#f4f4f5"),
             command=lambda v, t=tipo: self._prog_escolher_capa(t, v)
         )
         ui["capa"].pack(side="left")
@@ -600,7 +647,7 @@ class AbaProgramasMixin:
         laudos = [dict(a) for a in self.prog_dados[tipo].get("anexos", []) if os.path.exists(a.get("arquivo", ""))]
         win = ctk.CTkToplevel(self)
         win.title(f"Gerar {tipo}")
-        win.geometry("640x540")
+        win.geometry("640x740")
         win.transient(self)
         win.after(100, win.grab_set)
         ctk.CTkLabel(win, text=f"Gerar {tipo}", font=(FONTE_PADRAO, 16, "bold"),
@@ -615,6 +662,41 @@ class AbaProgramasMixin:
         ctk.CTkLabel(win, text="Sai na identificação e na assinatura do documento. Se mudou, escreva o novo nome.",
                      font=(FONTE_PADRAO, 11), text_color=COR_TEXTO_SUAVE, anchor="w").pack(fill="x", padx=20,
                                                                                         pady=(2, 10))
+        # ---- Capa do documento: 3 cartões clicáveis
+        ctk.CTkLabel(win, text="Capa do documento", font=(FONTE_PADRAO, 12, "bold"),
+                     text_color=COR_TEXTO_PRINCIPAL, anchor="w").pack(fill="x", padx=20, pady=(0, 4))
+        capa_escolhida = {"letra": self.prog_dados["config"].get("capa", {}).get(tipo, "A")}
+        linha_capas = ctk.CTkFrame(win, fg_color="transparent")
+        linha_capas.pack(fill="x", padx=20)
+        cartoes = {}
+
+        def marcar_capa(letra):
+            capa_escolhida["letra"] = letra
+            for l, (card, lbl) in cartoes.items():
+                ativo = l == letra
+                card.configure(border_color=COR_PRIMARIA if ativo else COR_BORDA, border_width=3 if ativo else 1)
+                lbl.configure(text=("✓ " if ativo else "") + OPCOES_CAPA[l],
+                              text_color=COR_DESTAQUE if ativo else COR_TEXTO_SUAVE,
+                              font=(FONTE_PADRAO, 11, "bold" if ativo else "normal"))
+
+        for letra in OPCOES_CAPA:
+            card = ctk.CTkFrame(linha_capas, fg_color=COR_CARD_INTERNO, corner_radius=10, border_width=1,
+                                border_color=COR_BORDA, cursor="hand2")
+            card.pack(side="left", padx=(0, 10))
+            cv = tk.Canvas(card, width=96, height=136, highlightthickness=0, bd=0, cursor="hand2")
+            cv.pack(padx=12, pady=(10, 4))
+            _desenhar_miniatura_capa(cv, letra, tipo, 96, 136)
+            lbl = ctk.CTkLabel(card, text=OPCOES_CAPA[letra], font=(FONTE_PADRAO, 11), cursor="hand2")
+            lbl.pack(pady=(0, 8))
+            for wdg in (card, cv, lbl):
+                wdg.bind("<Button-1>", lambda _e, l=letra: marcar_capa(l))
+            cartoes[letra] = (card, lbl)
+        marcar_capa(capa_escolhida["letra"])
+        ctk.CTkButton(win, text="Ver as 3 capas de verdade (PDF)", height=26, corner_radius=8,
+                      font=(FONTE_PADRAO, 11), fg_color="transparent", hover_color=COR_SECUNDARIA,
+                      text_color=COR_DESTAQUE, anchor="w",
+                      command=lambda: self._prog_ver_capas(tipo)).pack(anchor="w", padx=14, pady=(2, 10))
+
         ctk.CTkLabel(win, text="Laudos para anexar (PDF). Eles entram no final do mesmo PDF do programa, "
                                "na ordem da lista. Deixe vazio para gerar só o programa.",
                      font=(FONTE_PADRAO, 11), text_color=COR_TEXTO_SUAVE, justify="left", anchor="w",
@@ -671,6 +753,10 @@ class AbaProgramasMixin:
                     a = dict(self.prog_dados[tipo]["anexos"][-1])
                 escolhidos.append({"arquivo": a["arquivo"], "titulo": a.get("titulo", "")})
             self.prog_dados[tipo]["anexos"] = escolhidos
+            self.prog_dados["config"].setdefault("capa", {})[tipo] = capa_escolhida["letra"]
+            ui_capa = self._prog_ui.get(tipo, {}).get("capa")
+            if ui_capa is not None:
+                ui_capa.set(OPCOES_CAPA[capa_escolhida["letra"]])
             self._prog_salvar()
             self._prog_atualizar(tipo)
             win.grab_release()
