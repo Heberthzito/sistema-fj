@@ -24,7 +24,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $v = python -c "import re;print(re.search(r'^VERSAO = \"(.+)\"', open('core/versao.py', encoding='utf-8').read(), re.M).group(1))"
+          $m = Select-String -Path core/versao.py -Pattern '^VERSAO = "(.+)"'
+          $v = $m.Matches[0].Groups[1].Value
+          if (-not $v) { throw "VERSAO não encontrada em core/versao.py" }
           "v=$v" >> $env:GITHUB_OUTPUT
           gh release view "v$v" *> $null
           if ($LASTEXITCODE -eq 0) { "existe=1" >> $env:GITHUB_OUTPUT; Write-Host "A versão $v já foi publicada." } else { "existe=0" >> $env:GITHUB_OUTPUT }
