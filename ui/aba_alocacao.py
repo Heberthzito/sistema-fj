@@ -54,8 +54,8 @@ class AbaAlocacaoMixin:
                       fg_color=COR_PRIMARIA, hover_color=COR_PRIMARIA_HOVER, text_color="#ffffff",
                       font=(FONTE_PADRAO, 12, "bold"), corner_radius=8,
                       command=self._aloc_montar).pack(side="left")
-        ctk.CTkLabel(linha_btn, text="Nomes com erro de digitação são ligados ao holerite mais parecido "
-                                     "e ficam em amarelo para você conferir.",
+        ctk.CTkLabel(linha_btn, text="Salva sozinho em Gerar em Lote e na Ficha de EPI. Nomes parecidos "
+                                     "ficam em amarelo para conferir.",
                      font=(FONTE_PADRAO, 11), text_color=COR_TEXTO_SUAVE).pack(side="left", padx=10)
 
         # 2. Conferência: obras à esquerda, pessoas à direita
@@ -227,7 +227,7 @@ class AbaAlocacaoMixin:
             var = self.aloc_vars_salvar.setdefault(obra, ctk.BooleanVar(value=obra != SEM_OBRA))
             ctk.CTkCheckBox(linha, text="", width=24, variable=var, fg_color=COR_PRIMARIA,
                             hover_color=COR_PRIMARIA_HOVER, border_color=COR_BORDA, corner_radius=6,
-                            command=self._aloc_atualizar_resumo).pack(side="left", padx=(6, 0))
+                            command=self._aloc_marcou_obra).pack(side="left", padx=(6, 0))
             conferir = sum(1 for f in funcs if self._aloc_conferir(f))
             texto = f"{obra}\n{len(funcs)} pessoa(s)" + (f"  ·  ⚠ {conferir} p/ conferir" if conferir else "")
             rotulo = ctk.CTkLabel(linha, text=texto, anchor="w", justify="left", wraplength=220, cursor="hand2",
@@ -237,6 +237,13 @@ class AbaAlocacaoMixin:
             for w in (linha, rotulo):
                 w.bind("<Button-1>", lambda e, o=obra: self._aloc_selecionar_obra(o))
         self._aloc_render_pessoas()
+        self._aloc_atualizar_resumo()
+        if self.aloc_obras and not getattr(self, "aloc_salvas", True):
+            self._aloc_salvar(automatico=True)
+
+    def _aloc_marcou_obra(self):
+        self.aloc_salvas = False
+        self._aloc_salvar(automatico=True)
         self._aloc_atualizar_resumo()
 
     def _aloc_selecionar_obra(self, obra):
@@ -286,7 +293,9 @@ class AbaAlocacaoMixin:
         marcadas = [o for o, v in self.aloc_vars_salvar.items() if v.get() and o in self.aloc_obras]
         pessoas = sum(len(self.aloc_obras[o]) for o in marcadas)
         conferir = sum(1 for o in marcadas for f in self.aloc_obras[o] if self._aloc_conferir(f))
-        txt = f"{len(marcadas)} obra(s) marcada(s) para salvar, {pessoas} pessoa(s)."
+        txt = f"{len(marcadas)} obra(s), {pessoas} pessoa(s)."
+        txt += " ✅ Salvas: já estão em Gerar em Lote e na Ficha de EPI." if getattr(self, "aloc_salvas", False) \
+            else " Ainda não salvas."
         if conferir:
             txt += f"  ⚠ {conferir} nome(s) para conferir."
         self.lbl_aloc_resumo.configure(text=txt if self.aloc_obras else "")
@@ -363,12 +372,20 @@ class AbaAlocacaoMixin:
         self._aloc_render_obras()
 
     # ---------------------------------------------------------------- salvar
-    def _aloc_salvar(self):
+    def _aloc_salvar(self, automatico: bool = False):
+        """Grava as obras marcadas como listas (Gerar em Lote e Ficha de EPI).
+
+        automatico=True: chamado sozinho depois de montar/editar, sem perguntas nem avisos.
+        """
         marcadas = [o for o, v in self.aloc_vars_salvar.items() if v.get() and self.aloc_obras.get(o)]
-        if not marcadas:
+        if automatico:
+            marcadas = [o for o in marcadas if o != SEM_OBRA]
+            if not marcadas:
+                return
+        elif not marcadas:
             messagebox.showwarning("Aviso", "Monte as marcações e deixe ao menos uma obra marcada.")
             return
-        if SEM_OBRA in marcadas:
+        if not automatico and SEM_OBRA in marcadas:
             messagebox.showwarning("Aviso", f"Renomeie '{SEM_OBRA}' com o nome da obra antes de salvar, "
                                             "ou desmarque ela.")
             return
@@ -381,13 +398,14 @@ class AbaAlocacaoMixin:
             msg += f"\n\nVão ser atualizadas (já existiam): {', '.join(substituir)}"
         if conferir:
             msg += f"\n\n⚠ Ainda há {conferir} nome(s) em amarelo/vermelho para conferir."
-        if not messagebox.askyesno("Salvar marcações", msg):
+        if not automatico and not messagebox.askyesno("Salvar marcações", msg):
             return
         try:
             for obra in marcadas:
                 listas.salvar(obra, self.aloc_obras[obra])
         except Exception as e:
             messagebox.showerror("Erro", f"Não consegui salvar as marcações:\n{e}")
+            self.aloc_salvas = True  # não insiste a cada clique; o aviso já apareceu
             return
         self.aloc_salvas = True
         if hasattr(self, "_renderizar_listas_lote"):
@@ -399,6 +417,10 @@ class AbaAlocacaoMixin:
             self._atualizar_info_lote()
         if hasattr(self, "_epi_render_empresas"):
             self._epi_render_empresas()
+        if hasattr(self, "lbl_aloc_resumo"):
+            self._aloc_atualizar_resumo()
+        if automatico:
+            return
         self.registrar_atividade(f"Marcações por obra salvas: {len(marcadas)} obra(s)")
         messagebox.showinfo("Pronto", f"{len(marcadas)} lista(s) salva(s).\n"
                                       "Já estão marcadas em 'Gerar em Lote' e aparecem na Ficha de EPI.")
