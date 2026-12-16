@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Gerar instalador do Sistema FJ
+title Gerar instalador do Sistema Unificado
 cd /d "%~dp0.."
 
 echo [1/3] Instalando bibliotecas do Python...
@@ -21,7 +21,7 @@ if not defined ISCC goto erro
 "%ISCC%" "instalador\Sistema_FJ.iss" || goto erro
 
 echo.
-echo PRONTO! Instalador criado em: %cd%\dist\Instalar_Sistema_FJ.exe
+echo PRONTO! Instalador criado em: %cd%\dist\Instalar_Sistema_Unificado.exe
 explorer "%cd%\dist"
 pause
 exit /b 0

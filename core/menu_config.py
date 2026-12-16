@@ -11,7 +11,9 @@ import json
 import os
 from datetime import date, datetime
 
-ARQUIVO = "menu_config.json"
+from .empresas import caminho_sistema
+
+ARQUIVO = caminho_sistema("menu_config.json")  # o menu é do computador, não da empresa
 DIAS_SELO_NOVO = 3
 SELOS = ("", "beta", "novo")
 

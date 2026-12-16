@@ -1,4 +1,4 @@
-"""Gera o PGR / PCMSO no visual FJ a partir dos dados guardados.
+"""Gera o PGR / PCMSO no visual do sistema a partir dos dados guardados.
 
 O texto técnico é copiado como está no documento importado; muda só a forma
 (capa, cabeçalho, tabelas, cores por nível de risco, ficha por função).
@@ -23,6 +23,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor, Emu
 
+from core import empresas
 from core.programas_sst import (NOMES_COMPLETOS, NORMAS, data_br, data_extenso, normalizar,
                                 versao_atual)
 
@@ -349,7 +350,7 @@ def _cabecalho_rodape(secao, tipo, versao, empresa):
     c0.text = ""
     p = c0.paragraphs[0]
     p.paragraph_format.space_after = Pt(0)
-    _run(p, (empresa.get("razao_social") or "FJ SERVIÇOS E PINTURAS LTDA").upper(), 9, AZUL, True)
+    _run(p, (empresa.get("razao_social") or empresas.nome_ativa()).upper(), 9, AZUL, True)
     p2 = c0.add_paragraph()
     p2.paragraph_format.space_after = Pt(0)
     _run(p2, f"{tipo} – {NOMES_COMPLETOS[tipo]}", 8.5, CINZA_SUAVE)
@@ -497,7 +498,7 @@ def _capa_B(doc, tipo, versao, dados, foto=None):
     p = esq.paragraphs[0]
     p.paragraph_format.space_before = Pt(60)
     p.paragraph_format.left_indent = Cm(1.2)
-    _run(p, "FJ", 30, "93C5FD", True)
+    _run(p, empresas.sigla_ativa(), 30, "93C5FD", True)
     p = esq.add_paragraph()
     p.paragraph_format.left_indent = Cm(1.2)
     p.paragraph_format.space_before = Pt(250)
@@ -832,7 +833,7 @@ def _controle_revisoes(doc, tipo, store_tipo, versao):
         desc = v.get("observacao") or "Documento importado"
         linhas.append([f"{v.get('numero', 1):02d}", data_br(v.get("emissao")), desc, v.get("responsavel", "")])
     linhas.append([f"{versao.get('numero', 1):02d}", date.today().strftime("%d/%m/%Y"),
-                   "Revisão de layout (visual FJ). Conteúdo técnico mantido.", ""])
+                   "Revisão de layout (novo visual). Conteúdo técnico mantido.", ""])
     _tabela(doc, ["Versão", "Data", "Descrição", "Responsável"], linhas, [2, 2.6, 8.5, 4], centralizar_cols=(0, 1))
     p = _par(doc, "Atenção: este documento só tem validade depois de assinado pelos responsáveis técnicos.", 9,
              CINZA_SUAVE, italico=True, antes=6)
@@ -1373,7 +1374,7 @@ def gerar(dados_store, tipo, pasta_saida, capa="A", foto_capa=None, pdf=True, pr
     doc = montar_documento(dados_store, tipo, capa, foto_capa, laudos=laudos)
     os.makedirs(pasta_saida, exist_ok=True)
     validade = (versao.get("validade") or "")[:7]
-    base = f"{tipo} - FJ SERVICOS E PINTURAS - versao {versao.get('numero', 1):02d}"
+    base = f"{tipo} - {empresas.nome_para_arquivo(empresas.nome_ativa())} - versao {versao.get('numero', 1):02d}"
     if validade:
         base += f" - validade {validade}"
     caminho = os.path.join(pasta_saida, base + ".docx")

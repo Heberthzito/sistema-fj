@@ -1,4 +1,4 @@
-"""FJ Serviços e Pinturas - Sistema Unificado (RH / SST / EPI / DP / Holerites).
+"""Sistema Unificado (RH / SST / EPI / DP / Holerites), para uma ou mais empresas.
 
 Ponto de entrada. Cada seção da tela fica em um arquivo próprio dentro de ui/.
 """
@@ -16,7 +16,7 @@ else:
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 logging.basicConfig(
-    filename="erros_sistema.log",
+    filename=os.path.abspath("erros_sistema.log"),
     level=logging.ERROR,
     format="%(asctime)s - [%(levelname)s] - %(message)s",
     datefmt="%d/%m/%Y %H:%M:%S",
@@ -25,6 +25,10 @@ logging.basicConfig(
 
 try:
     import re
+    from core import empresas
+    # Entra na pasta da empresa escolhida por último: modelos/, saidas/, programas/,
+    # funcionarios.xlsx e listas passam a ser os dessa empresa.
+    EMPRESA = empresas.entrar()
     import customtkinter as ctk
     from tkinter import filedialog, messagebox
     import pandas as pd
@@ -45,6 +49,7 @@ try:
     from ui.tarefas import TarefasMixin
     from ui.atualizacao import AtualizacaoMixin
     from ui.menu_personalizado import MenuPersonalizadoMixin
+    from ui.empresas_ui import EmpresasMixin
 
     TEMA_INICIAL = _carregar_tema_salvo()
     ctk.set_appearance_mode(TEMA_INICIAL)
@@ -64,17 +69,17 @@ try:
         ("recibos", "Pix & Recibos", "Comprovante Pix e Recibos", "Comprovante de pagamento Pix e recibo de pagamento", "Rotinas mensais"),
     ]
 
-    class SistemaUnificadoApp(MenuPersonalizadoMixin, AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaEPIEmpresasMixin, AbaDPMixin, AbaLoteMixin, AbaAlocacaoMixin, AbaHoleritesMixin, ctk.CTk):
+    class SistemaUnificadoApp(EmpresasMixin, MenuPersonalizadoMixin, AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaEPIEmpresasMixin, AbaDPMixin, AbaLoteMixin, AbaAlocacaoMixin, AbaHoleritesMixin, ctk.CTk):
         def __init__(self):
             super().__init__()
 
-            self.title("FJ Serviços e Pinturas - Sistema Unificado")
+            self.title(f"{empresas.NOME_SISTEMA} – {EMPRESA['nome']}")
             self.geometry("1240x880")
             self.minsize(1120, 790)
             self.configure(fg_color=COR_FUNDO)
-            if os.path.exists("icone.ico"):
+            if os.path.exists(empresas.caminho_sistema("icone.ico")):
                 try:
-                    self.iconbitmap("icone.ico")
+                    self.iconbitmap(empresas.caminho_sistema("icone.ico"))
                 except Exception:
                     pass
 
@@ -128,18 +133,7 @@ try:
             sidebar.grid_propagate(False)
             sidebar.pack_propagate(False)
 
-            marca = ctk.CTkFrame(sidebar, fg_color="transparent")
-            marca.pack(fill="x", padx=18, pady=(22, 18))
-            ctk.CTkLabel(
-                marca, text="FJ", width=36, height=36, corner_radius=9, fg_color=COR_PRIMARIA,
-                text_color="#ffffff", font=(FONTE_PADRAO, 14, "bold")
-            ).pack(side="left")
-            textos = ctk.CTkFrame(marca, fg_color="transparent")
-            textos.pack(side="left", padx=(10, 0))
-            ctk.CTkLabel(textos, text="Sistema FJ", font=(FONTE_PADRAO, 15, "bold"),
-                         text_color=COR_MENU_TEXTO_ATIVO, anchor="w", height=18).pack(anchor="w")
-            ctk.CTkLabel(textos, text="Serviços e Pinturas", font=(FONTE_PADRAO, 11),
-                         text_color=COR_MENU_TEXTO, anchor="w", height=16).pack(anchor="w")
+            self._criar_marca_empresa(sidebar)
 
             self._criar_menu_modulos(sidebar, SECOES)
 
@@ -349,7 +343,7 @@ try:
             self._estilizar_tabela_holerites(modo)
             self._estilizar_tabela_programas(modo)
             try:
-                with open("tema_config.txt", "w", encoding="utf-8") as f:
+                with open(empresas.caminho_sistema("tema_config.txt"), "w", encoding="utf-8") as f:
                     f.write(modo)
             except Exception:
                 pass

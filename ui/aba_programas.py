@@ -1,4 +1,4 @@
-"""Seções PGR e PCMSO: documento guardado, vencimento, divergências e geração no visual FJ."""
+"""Seções PGR e PCMSO: documento guardado, vencimento, divergências e geração no visual do sistema."""
 import os
 import subprocess
 import sys
@@ -9,6 +9,7 @@ from tkinter import ttk, filedialog, messagebox
 
 import customtkinter as ctk
 
+from core import empresas
 from core import programas_sst as prog
 from core.programas_sst import data_br, data_iso
 from ui.tema import *  # noqa: F401,F403
@@ -42,7 +43,7 @@ def _desenhar_miniatura_capa(cv, letra, tipo, w, h):
             cv.create_rectangle(w * .12, y, w * .9, y + h * .045, fill=azul_claro, outline="")
     elif letra == "B":
         cv.create_rectangle(0, 0, w * .34, h, fill=azul, outline="")
-        cv.create_text(w * .07, h * .1, text="FJ", anchor="w", fill=claro, font=(FONTE_PADRAO, 8, "bold"))
+        cv.create_text(w * .07, h * .1, text=empresas.sigla_ativa(), anchor="w", fill=claro, font=(FONTE_PADRAO, 8, "bold"))
         cv.create_text(w * .06, h * .55, text=tipo, anchor="w", fill="#ffffff",
                        font=(FONTE_PADRAO, 10 if len(tipo) <= 3 else 7, "bold"))
         cv.create_text(w * .07, h * .9, text="2027", anchor="w", fill=claro, font=(FONTE_PADRAO, 7, "bold"))

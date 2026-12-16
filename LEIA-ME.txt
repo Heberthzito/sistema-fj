@@ -1,5 +1,24 @@
-SISTEMA UNIFICADO FJ (RH / SST / EPI / DP / HOLERITES)
-=====================================================
+SISTEMA UNIFICADO (RH / SST / EPI / DP / HOLERITES)
+==================================================
+
+VÁRIAS EMPRESAS (versão 1.1.0)
+- No menu lateral, logo abaixo do nome do sistema, fica a EMPRESA aberta. Clique nela para
+  abrir a janela "Empresas atendidas": trocar de empresa, cadastrar uma nova ou editar
+  nome, sigla e CNPJ.
+- Cada empresa tem os próprios funcionários (funcionarios.xlsx), fichas de EPI, PGR/PCMSO,
+  modelos, listas de obras e pasta de saídas. Nada se mistura entre elas.
+- A FJ continua usando a pasta do sistema, do jeito que sempre foi (nada foi movido).
+  Empresas novas ficam em  empresas\<NOME DA EMPRESA>\ , com as mesmas subpastas
+  (modelos\, saidas\, programas\).
+- Ao cadastrar, dá para copiar os modelos de documentos (modelo_*.docx e a Relação de
+  funcionários) da empresa aberta. A planilha de funcionários vem só com o cabeçalho e
+  as fichas de EPI das pessoas não são copiadas. Lembre de trocar logo/nome dentro dos
+  modelos copiados.
+- Ao trocar de empresa o sistema fecha e abre de novo já com os dados dela. Ele lembra
+  a última empresa usada (empresas.json, na pasta do sistema).
+- Tema Dia/Noite, organização do menu e atualizações valem para todas as empresas.
+- O arquivo do programa continua se chamando Sistema_Unificado_FJ.exe: é o nome que a
+  atualização automática procura. Só o nome que aparece na tela mudou.
 
 Este é o Sistema Unificado com o antigo "Leitor de Holerites" (app Streamlit)
 integrado como a seção "Holerites" no menu lateral.
