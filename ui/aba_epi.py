@@ -153,6 +153,18 @@ class AbaEPIMixin:
             command=self._desmarcar_todos_epi
         ).pack(side="left", padx=5)
 
+        # A lista mostra só as fichas marcadas; o interruptor mostra todas para procurar rolando.
+        self.var_epi_mostrar_todas = ctk.BooleanVar(value=False)
+        ctk.CTkSwitch(
+            frame_acoes_lista,
+            text="Mostrar todas",
+            variable=self.var_epi_mostrar_todas,
+            progress_color=COR_PRIMARIA,
+            text_color=COR_TEXTO_PRINCIPAL,
+            font=(FONTE_PADRAO, 12),
+            command=self._alternar_mostrar_todas_epi
+        ).pack(side="left", padx=(8, 0))
+
         self.entry_busca_epi = ctk.CTkEntry(
             frame_acoes_lista,
             height=32,
@@ -256,7 +268,7 @@ class AbaEPIMixin:
                     text_color=COR_TEXTO_PRINCIPAL,
                     corner_radius=6,
                     font=(FONTE_PADRAO, 12),
-                    command=self._atualizar_contagem_epi
+                    command=self._ao_clicar_ficha_epi
                 )
                 self._pool_chk_epi.append(chk)
             chk.pack(anchor="w", pady=4, padx=10)
@@ -276,6 +288,17 @@ class AbaEPIMixin:
         if hasattr(self, "_definir_badge_menu"):
             n = len(self.itens_epi)
             self._definir_badge_menu("epi", str(n) if n else "")
+
+    def _ao_clicar_ficha_epi(self):
+        self._atualizar_contagem_epi()
+        if not self.var_epi_mostrar_todas.get():
+            # desmarcada some da lista (com um respiro para ver o clique)
+            if self._after_busca_epi is not None:
+                self.after_cancel(self._after_busca_epi)
+            self._after_busca_epi = self.after(350, self._filtrar_lista_epi)
+
+    def _alternar_mostrar_todas_epi(self):
+        self._filtrar_lista_epi()
 
     def _agendar_filtro_epi(self, event=None):
         if event and event.keysym == "Return":
@@ -345,7 +368,7 @@ class AbaEPIMixin:
             text_color=COR_DESTAQUE
         ).pack(side="left", padx=(10, 6))
 
-        for item in filtrados[:4]:
+        for item in filtrados[:5]:
             marcado = item["var"].get()
             nome_curto = item["nome_exibicao"].replace("FICHA EPI ", "").strip()
             if len(nome_curto) > 26:
@@ -374,13 +397,18 @@ class AbaEPIMixin:
             self.lbl_vazio_epi.pack(pady=14)
             return
 
-        filtrados = []
+        filtrados = []  # batem com a pesquisa (vão para a prévia)
+        visiveis = []   # aparecem na lista: só as marcadas, ou todas com "Mostrar todas"
         mudou_visibilidade = False
+        mostrar_todas = bool(getattr(self, "var_epi_mostrar_todas", None) and self.var_epi_mostrar_todas.get())
 
         for item in self.itens_epi:
-            deve_mostrar = (not termo) or (termo in item["nome_norm"])
-            if deve_mostrar:
+            bate = (not termo) or (termo in item["nome_norm"])
+            if bate:
                 filtrados.append(item)
+            deve_mostrar = (bate if mostrar_todas else item["var"].get())
+            if deve_mostrar:
+                visiveis.append(item)
             if item["visivel"] != deve_mostrar:
                 mudou_visibilidade = True
                 item["visivel"] = deve_mostrar
@@ -388,11 +416,16 @@ class AbaEPIMixin:
         if mudou_visibilidade:
             for item in self.itens_epi:
                 item["widget"].pack_forget()
-            for item in filtrados:
+            for item in visiveis:
                 item["widget"].pack(anchor="w", pady=4, padx=10)
 
-        if not filtrados:
-            self.lbl_vazio_epi.configure(text="Nenhum colaborador encontrado para essa pesquisa.")
+        if not visiveis:
+            if mostrar_todas:
+                texto = "Nenhum colaborador encontrado para essa pesquisa."
+            else:
+                texto = ("Nenhuma ficha marcada.\nPesquise o nome acima e clique na prévia, "
+                         "ou marque uma empresa ao lado.")
+            self.lbl_vazio_epi.configure(text=texto, justify="center")
             self.lbl_vazio_epi.pack(pady=14)
         else:
             self.lbl_vazio_epi.pack_forget()
