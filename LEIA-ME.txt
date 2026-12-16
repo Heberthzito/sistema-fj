@@ -132,3 +132,10 @@ ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do men
 - Publicar uma versão nova: aumentar VERSAO em core/versao.py e enviar para o GitHub. Ele gera o .exe
   sozinho (.github/workflows/publicar.yml) e publica. A versão aparece no rodapé do menu.
 - O .gitignore impede que modelos, planilhas, fichas, PDFs e JSONs de dados subam para o GitHub.
+
+ORGANIZAR O MENU (engrenagem ao lado de "MÓDULOS")
+- Setas ▲▼ mudam a ordem; a chave liga/desliga o item no menu (o Início fica sempre visível).
+  Os atalhos da tela Início seguem a mesma ordem e somem quando o item está oculto.
+- Selo de cada item: "Beta" fica até você tirar; "Novo" some sozinho depois de 3 dias.
+  Item que chegar numa atualização entra com o selo "Novo" automaticamente.
+- Fica salvo em menu_config.json, na pasta do sistema. "Restaurar padrão" volta tudo ao original.
