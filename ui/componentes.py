@@ -56,6 +56,15 @@ def _desenhar(nome, cor, tam=18):
         d.ellipse([3 * u, 3 * u, 21 * u, 21 * u], outline=cor, width=w)
         d.line(p((12, 7.5), (12, 16.5)), fill=cor, width=w)
         d.line(p((7.5, 12), (16.5, 12)), fill=cor, width=w)
+    elif nome == "config":
+        # engrenagem: anel + 8 dentes
+        import math
+        d.ellipse([7 * u, 7 * u, 17 * u, 17 * u], outline=cor, width=w)
+        d.ellipse([10.2 * u, 10.2 * u, 13.8 * u, 13.8 * u], outline=cor, width=max(2, w - _ESCALA))
+        for k in range(8):
+            a = k * math.pi / 4
+            d.line([(12 * u + 5 * u * math.cos(a), 12 * u + 5 * u * math.sin(a)),
+                    (12 * u + 8.5 * u * math.cos(a), 12 * u + 8.5 * u * math.sin(a))], fill=cor, width=w + _ESCALA)
     return img.resize((tam, tam), Image.LANCZOS)
 
 
@@ -68,6 +77,12 @@ def icone_menu(nome, tam=18):
 def icone_menu_ativo(nome, tam=18):
     branco = _desenhar(nome, (255, 255, 255, 255), tam)
     return ctk.CTkImage(light_image=branco, dark_image=branco, size=(tam, tam))
+
+
+def icone_tema(nome, tam=18):
+    """Ícone para fundo claro/escuro (telas e janelas, fora do menu lateral)."""
+    return ctk.CTkImage(light_image=_desenhar(nome, (71, 85, 105, 255), tam),
+                        dark_image=_desenhar(nome, (212, 212, 216, 255), tam), size=(tam, tam))
 
 
 def cartao_resumo(parent, rotulo, valor="0"):
