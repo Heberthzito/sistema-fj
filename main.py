@@ -44,7 +44,7 @@ try:
     from ui.aba_pcmso_beta import AbaPCMSOBetaMixin
     from ui.tarefas import TarefasMixin
     from ui.atualizacao import AtualizacaoMixin
-    from ui.componentes import icone_menu, icone_menu_ativo
+    from ui.menu_personalizado import MenuPersonalizadoMixin
 
     TEMA_INICIAL = _carregar_tema_salvo()
     ctk.set_appearance_mode(TEMA_INICIAL)
@@ -64,7 +64,7 @@ try:
         ("recibos", "Pix & Recibos", "Comprovante Pix e Recibos", "Comprovante de pagamento Pix e recibo de pagamento", "Rotinas mensais"),
     ]
 
-    class SistemaUnificadoApp(AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaEPIEmpresasMixin, AbaDPMixin, AbaLoteMixin, AbaAlocacaoMixin, AbaHoleritesMixin, ctk.CTk):
+    class SistemaUnificadoApp(MenuPersonalizadoMixin, AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaEPIEmpresasMixin, AbaDPMixin, AbaLoteMixin, AbaAlocacaoMixin, AbaHoleritesMixin, ctk.CTk):
         def __init__(self):
             super().__init__()
 
@@ -141,26 +141,7 @@ try:
             ctk.CTkLabel(textos, text="Serviços e Pinturas", font=(FONTE_PADRAO, 11),
                          text_color=COR_MENU_TEXTO, anchor="w", height=16).pack(anchor="w")
 
-            ctk.CTkLabel(sidebar, text="MÓDULOS", font=(FONTE_PADRAO, 10, "bold"),
-                         text_color=COR_MENU_TEXTO, anchor="w").pack(fill="x", padx=24, pady=(0, 4))
-
-            self.botoes_menu = {}
-            self._icones_menu = {}
-            self._badges_menu = {}
-            for chave, rotulo, *_ in SECOES:
-                self._icones_menu[chave] = (icone_menu(chave), icone_menu_ativo(chave))
-                btn = ctk.CTkButton(
-                    sidebar, text=rotulo, image=self._icones_menu[chave][0], compound="left",
-                    anchor="w", height=42, corner_radius=9,
-                    font=(FONTE_PADRAO, 13), fg_color="transparent",
-                    hover_color=COR_MENU_HOVER, text_color=COR_MENU_TEXTO,
-                    command=lambda c=chave: self.mostrar_secao(c)
-                )
-                btn.pack(fill="x", padx=12, pady=2)
-                self.botoes_menu[chave] = btn
-            self._definir_badge_menu("holerites", "novo")
-            self._definir_badge_menu("pgr_beta", "beta")
-            self._definir_badge_menu("pcmso_beta", "beta")
+            self._criar_menu_modulos(sidebar, SECOES)
 
             # Rodapé do menu: pasta de destino + Dia/Noite
             rodape = ctk.CTkFrame(sidebar, fg_color="transparent")
@@ -345,22 +326,6 @@ try:
                 except Exception:
                     pass
             return "break"
-
-        def _definir_badge_menu(self, chave, texto):
-            btn = self.botoes_menu[chave]
-            badge = self._badges_menu.get(chave)
-            if not texto:
-                if badge:
-                    badge.place_forget()
-                return
-            if badge is None:
-                badge = ctk.CTkLabel(
-                    btn, text="", height=18, corner_radius=9, fg_color=COR_MENU_HOVER,
-                    text_color=COR_MENU_TEXTO_ATIVO, font=(FONTE_PADRAO, 10, "bold")
-                )
-                self._badges_menu[chave] = badge
-            badge.configure(text=f" {texto} ")
-            badge.place(relx=1.0, rely=0.5, x=-10, anchor="e")
 
         def _texto_pasta_saida(self) -> str:
             partes = os.path.normpath(self.pasta_saida).split(os.sep)

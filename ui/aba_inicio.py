@@ -27,6 +27,7 @@ class AbaInicioMixin:
         atalhos.grid(row=0, column=0, sticky="nsew", padx=(0, 7))
         ctk.CTkLabel(atalhos, text="O que você quer fazer?", font=(FONTE_PADRAO, 15, "bold"),
                      text_color=COR_TEXTO_PRINCIPAL, anchor="w").pack(fill="x", padx=18, pady=(16, 8))
+        self._inicio_atalhos = []
         for titulo, desc, chave in (
             ("Ler holerites do mês", "Abra o PDF da folha e envie as faltas direto para o ponto", "holerites"),
             ("Gerar folhas de ponto", "Ponto, VR/VT, relação e geração em lote", "dp"),
@@ -34,7 +35,8 @@ class AbaInicioMixin:
             ("Documentos de admissão", "ASO, ficha de registro e certificados", "sst"),
         ):
             item = self._atalho_inicio(atalhos, titulo, desc, chave)
-            item.pack(fill="x", padx=18, pady=5)
+            self._inicio_atalhos.append((chave, item))
+        self._inicio_reorganizar_atalhos()
 
         ativ = ctk.CTkFrame(corpo, fg_color=COR_CARD, border_width=1, border_color=COR_BORDA, corner_radius=12)
         ativ.grid(row=0, column=1, sticky="nsew", padx=(7, 0))
@@ -48,6 +50,18 @@ class AbaInicioMixin:
                                text_color=COR_TEXTO_SUAVE, anchor="w", justify="left", wraplength=320)
             self._inicio_labels_ativ.append(lbl)
         self._atualizar_inicio()
+
+    def _inicio_reorganizar_atalhos(self):
+        """Atalhos seguem o menu: mesma ordem e somem quando a seção está oculta."""
+        atalhos = getattr(self, "_inicio_atalhos", None)
+        if not atalhos:
+            return
+        ordem = getattr(self, "menu_cfg", {}).get("ordem", [])
+        for _, item in atalhos:
+            item.pack_forget()
+        for chave, item in sorted(atalhos, key=lambda a: ordem.index(a[0]) if a[0] in ordem else 99):
+            if not hasattr(self, "secao_visivel") or self.secao_visivel(chave):
+                item.pack(fill="x", padx=18, pady=5)
 
     def _atalho_inicio(self, parent, titulo, desc, chave):
         card = ctk.CTkFrame(parent, fg_color=COR_CARD_INTERNO, border_width=1, border_color=COR_BORDA,
