@@ -29,10 +29,10 @@ class GeradorHorarios:
         m_saida_almoco = self._str_para_minutos(self.almoco_saida_base) + random.randint(-7, 5)
 
         if data is not None and data >= self.DATA_INICIO_ESCALA_5X2:
-            # Nova escala 5x2 a partir de 16/12/2026: intervalo base de 12:00 às 13:31 (91 min)
-            m_retorno_almoco = m_saida_almoco + 91 + random.randint(0, 5)
-            hora_saida_base = "16:00" if data.weekday() == 4 else "17:00"
-            m_saida = self._str_para_minutos(hora_saida_base) - random.randint(0, 12)
+            # Nova escala 5x2 a partir de 16/12/2026 (segunda a sexta):
+            # 07:00 às 12:00 e 13:00 às 16:24 (intervalo de 60 min)
+            m_retorno_almoco = m_saida_almoco + 60 + random.randint(0, 5)
+            m_saida = self._str_para_minutos("16:24") - random.randint(0, 12)
         else:
             # Escala anterior até 15/12/2026: intervalo base de 12:00 às 13:00 (60 min)
             m_retorno_almoco = m_saida_almoco + 60 + random.randint(0, 5)
