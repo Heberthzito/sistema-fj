@@ -8,7 +8,7 @@ hiddenimports = ['babel.numbers', 'openpyxl', 'comtypes', 'comtypes.client',
                  'ui.aba_programas', 'core.programas_sst', 'core.comparador_programas', 'core.gerador_programas',
                  'ui.aba_pgr_beta', 'core.pgr_beta', 'ui.aba_pcmso_beta', 'core.pcmso_beta',
                  'ui.atualizacao', 'core.atualizador', 'core.versao',
-                 'ui.menu_personalizado', 'core.menu_config']
+                 'ui.menu_personalizado', 'core.menu_config', 'ui.empresas_ui', 'core.empresas']
 tmp_ret = collect_all('customtkinter')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 tmp_ret = collect_all('tkcalendar')

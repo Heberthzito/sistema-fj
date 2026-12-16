@@ -3,9 +3,10 @@ import os
 import unicodedata
 
 def _carregar_tema_salvo() -> str:
+    from core.empresas import caminho_sistema  # o tema é do computador, não da empresa
     try:
-        if os.path.exists("tema_config.txt"):
-            with open("tema_config.txt", "r", encoding="utf-8") as f:
+        if os.path.exists(caminho_sistema("tema_config.txt")):
+            with open(caminho_sistema("tema_config.txt"), "r", encoding="utf-8") as f:
                 modo = f.read().strip()
                 if modo in ("Light", "Dark"):
                     return modo

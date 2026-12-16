@@ -1,16 +1,18 @@
-﻿; Instalador do Sistema Unificado FJ (Inno Setup 6)
+﻿; Instalador do Sistema Unificado (Inno Setup 6)
 ; Gerado por Gerar_Instalador.bat: nao precisa abrir este arquivo.
 
-#define AppNome "Sistema Unificado FJ"
+#define AppNome "Sistema Unificado"
 #define AppVersao GetDateTimeString('yyyy.mm.dd', '', '')
+; O nome do .exe fica igual: é o arquivo que a atualização automática procura.
 #define AppExe "Sistema_Unificado_FJ.exe"
 
 [Setup]
 AppId={{6F3C2A9E-4B7D-4F51-9C2E-A1B2C3D4E5F6}
 AppName={#AppNome}
 AppVersion={#AppVersao}
-AppPublisher=FJ
-; Instala em D:\Sistema FJ (ou C:\Sistema FJ se nao houver D:). Pede administrador
+AppPublisher=Sistema Unificado
+; Instala em D:\Sistema FJ (ou C:\Sistema FJ se nao houver D:): a pasta continua com o
+; nome antigo para quem reinstalar nao "perder" os dados que ja estao nela. Pede administrador
 ; so para criar a pasta e liberar escrita para os usuarios: o programa grava em
 ; modelos\, saidas\ e programas\ ao lado do .exe e se atualiza sozinho.
 DefaultDirName={code:PastaPadrao}
@@ -19,7 +21,7 @@ DefaultGroupName={#AppNome}
 PrivilegesRequired=admin
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=Instalar_Sistema_FJ
+OutputBaseFilename=Instalar_Sistema_Unificado
 SetupIconFile=..\icone.ico
 UninstallDisplayIcon={app}\{#AppExe}
 Compression=lzma2/max

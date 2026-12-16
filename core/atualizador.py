@@ -45,7 +45,7 @@ def _versao_tupla(texto: str):
 
 
 def _requisicao(url: str, binario: bool = False):
-    cab = {"User-Agent": "SistemaFJ-Atualizador"}
+    cab = {"User-Agent": "SistemaUnificado-Atualizador"}
     cab["Accept"] = "application/octet-stream" if binario else "application/vnd.github+json"
     if TOKEN_LEITURA:
         cab["Authorization"] = f"Bearer {TOKEN_LEITURA}"
@@ -115,7 +115,8 @@ def verificar():
 
 
 def _pasta_programa() -> str:
-    return os.path.dirname(sys.executable) if rodando_como_exe() else os.getcwd()
+    from .empresas import PASTA_SISTEMA  # o diretório atual é a pasta da empresa aberta
+    return os.path.dirname(sys.executable) if rodando_como_exe() else PASTA_SISTEMA
 
 
 def baixar(info: dict, progresso=None) -> str:

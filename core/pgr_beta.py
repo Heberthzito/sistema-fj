@@ -304,7 +304,7 @@ def buscar_cnpj(cnpj):
     if len(num) != 14:
         raise ErroCNPJ("O CNPJ precisa ter 14 números.")
     url = f"https://brasilapi.com.br/api/cnpj/v1/{num}"
-    req = urllib.request.Request(url, headers={"User-Agent": "SistemaFJ", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SistemaUnificado", "Accept": "application/json"})
     ultimo = None
     contextos = [ssl.create_default_context()]
     try:

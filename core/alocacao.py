@@ -17,6 +17,7 @@ import re
 from difflib import SequenceMatcher
 from typing import Dict, List, Optional, Tuple
 
+from . import empresas
 from .listas_empresas import normalizar_nome
 
 # Uma linha com essas palavras é de pessoa (anotação do mês), não título de obra.
@@ -38,7 +39,24 @@ LIMITE_SOBRA = 0.6  # 2ª rodada: só entre quem sobrou dos dois lados (sempre f
 LIMITE_EXATO = 0.97  # acima disso não precisa conferir
 
 # Quem tem holerite e não está em nenhuma obra da lista fica alocado na própria empresa.
-OBRA_PADRAO = "FJ SERVICO E PINTURA LTDA"
+# A FJ mantém o nome de sempre, para as listas já salvas continuarem sendo substituídas.
+OBRA_PADRAO_FJ = "FJ SERVICO E PINTURA LTDA"
+
+
+def obra_padrao() -> str:
+    """Nome da "obra" da própria empresa aberta (onde fica quem não está em nenhuma obra)."""
+    emp = empresas.ativa()
+    if emp["id"] == empresas.EMPRESA_INICIAL["id"]:
+        return OBRA_PADRAO_FJ
+    return normalizar_nome(emp["nome"])
+
+
+def _prefixo_propria_empresa() -> str:
+    """Começo do título que indica a própria empresa na lista de alocados (ex.: "FJ SERVI")."""
+    palavras = normalizar_nome(empresas.nome_ativa()).split()
+    if not palavras:
+        return ""
+    return palavras[0] + (" " + palavras[1][:5] if len(palavras) > 1 else "")
 
 # Função da ficha de EPI conforme o cargo do holerite.
 FUNCAO_POR_CARGO = (("ENCARREG", "ENCARREGADO DE OBRAS"), ("PINTOR", "PINTOR DE OBRAS"))
@@ -202,6 +220,8 @@ def montar_alocacao(linhas_alocados: List[str], registros_holerites: List[dict])
     `func` tem o formato da lista do DP (nome, cargo, cpf, empresa, admissao...)
     e mais as chaves "_escrito", "_nota", "_sem_holerite" e "_obs" para a conferência.
     """
+    OBRA_PADRAO = obra_padrao()
+    prefixo_empresa = _prefixo_propria_empresa()
     # Holerites sem repetição (o mesmo funcionário pode ter 2 páginas).
     holerites: Dict[str, dict] = {}
     for r in registros_holerites or []:
@@ -218,7 +238,7 @@ def montar_alocacao(linhas_alocados: List[str], registros_holerites: List[dict])
             titulo = _limpar_titulo(linha)
             if not titulo:
                 continue
-            if normalizar_nome(titulo).startswith("FJ SERVI"):
+            if prefixo_empresa and normalizar_nome(titulo).startswith(prefixo_empresa):
                 titulo = OBRA_PADRAO  # sempre o mesmo nome, para a lista do mês seguinte substituir a anterior
             if ultimo_tipo == "titulo" and obra_atual and obra_atual != OBRA_PADRAO and (
                     titulo in _CONTINUACAO_TITULO or len(titulo.split()) == 1):
@@ -285,8 +305,8 @@ def montar_alocacao(linhas_alocados: List[str], registros_holerites: List[dict])
             lista.append(_novo_func(None, escrito, 0.0, obs))
             nao_achados.append((obra, escrito))
 
-    # 3) Quem tem holerite e não apareceu em nenhuma obra fica na própria FJ.
-    sem_obra = [_novo_func(r, "", 1.0, "não estava na lista: ficou na FJ")
+    # 3) Quem tem holerite e não apareceu em nenhuma obra fica na própria empresa.
+    sem_obra = [_novo_func(r, "", 1.0, f"não estava na lista: ficou na {empresas.sigla_ativa()}")
                 for n, r in holerites.items() if n not in usados]
     if sem_obra:
         obras.setdefault(OBRA_PADRAO, []).extend(sem_obra)

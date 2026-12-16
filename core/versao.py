@@ -4,7 +4,7 @@ Para publicar uma versão nova: aumente VERSAO e envie para o GitHub (branch mai
 O GitHub gera o .exe e publica sozinho (.github/workflows/publicar.yml).
 """
 
-VERSAO = "1.0.9"
+VERSAO = "1.1.0"
 
 # Repositório do GitHub onde ficam as versões publicadas ("usuario/repositorio").
 REPO_GITHUB = "Heberthzito/sistema-fj"

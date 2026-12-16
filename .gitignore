@@ -11,6 +11,7 @@ Documentos_Gerados/
 *.doc
 *.pdf
 listas_empresas.json
+empresas/
 *.json
 tema_config.txt
 *.log
