@@ -123,6 +123,18 @@ PCMSO BETA (menu "PCMSO Beta") – em teste
 - "Gerar PDF para o médico" deixa o status "Aguardando aprovação do médico"; quando ele devolver assinado,
   "Registrar PDF assinado" guarda o arquivo em programas\beta\pcmso_aprovados.
 
+MARCAR POR PDF (Depto Pessoal > "Marcar por PDF")
+- Abra o PDF da lista de alocados do mês e o PDF dos holerites; clique em "Montar marcações por obra".
+- Cada obra da lista vira uma marcação. Nomes escritos errado ou incompletos ("Vitor Gabriel",
+  "Uesyo") são ligados ao holerite mais parecido e ficam em amarelo para conferir; vermelho = sem holerite.
+- Dá para mover pessoas entre obras, excluir, adicionar e renomear a obra. Quem tem holerite e não está
+  na lista fica em "SEM OBRA". "Salvar marcações" grava as obras em "Gerar em Lote" e na Ficha de EPI.
+
+FICHA DE EPI POR EMPRESA (painel "Empresas / obras" na Ficha de EPI)
+- Marque uma empresa: as fichas de todos dela são marcadas e as pessoas aparecem ao lado para conferir.
+- "Criar fichas que faltam" cria a ficha de quem ainda não tem (função e admissão vêm do holerite).
+- Para alguém fora da lista, pesquise o nome; se não existir, aparece "Criar ficha para ...".
+
 ATUALIZAÇÕES AUTOMÁTICAS (botão "Verificar atualizações" no rodapé do menu)
 - O sistema consulta as versões publicadas no GitHub (core/versao.py: REPO_GITHUB).
   Ao abrir, ele verifica sozinho; se houver versão nova o botão fica verde.

@@ -35,6 +35,8 @@ try:
     from ui.aba_epi import AbaEPIMixin
     from ui.aba_dp import AbaDPMixin
     from ui.aba_lote import AbaLoteMixin
+    from ui.aba_alocacao import AbaAlocacaoMixin
+    from ui.aba_epi_empresas import AbaEPIEmpresasMixin
     from ui.aba_holerites import AbaHoleritesMixin
     from ui.aba_inicio import AbaInicioMixin
     from ui.aba_programas import AbaProgramasMixin
@@ -62,7 +64,7 @@ try:
         ("recibos", "Pix & Recibos", "Comprovante Pix e Recibos", "Comprovante de pagamento Pix e recibo de pagamento", "Rotinas mensais"),
     ]
 
-    class SistemaUnificadoApp(AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaDPMixin, AbaLoteMixin, AbaHoleritesMixin, ctk.CTk):
+    class SistemaUnificadoApp(AtualizacaoMixin, TarefasMixin, AbaInicioMixin, AbaProgramasMixin, AbaPGRBetaMixin, AbaPCMSOBetaMixin, AbaSSTMixin, AbaEPIMixin, AbaEPIEmpresasMixin, AbaDPMixin, AbaLoteMixin, AbaAlocacaoMixin, AbaHoleritesMixin, ctk.CTk):
         def __init__(self):
             super().__init__()
 
@@ -316,6 +318,7 @@ try:
                 "Declaração VR/VT": self._gerar_vrvt,
                 "Relação Alocados": self._gerar_relacao_alocados,
                 "⚡ Gerar em Lote": self._gerar_lote,
+                "📥 Marcar por PDF": self._aloc_salvar,
             }.get(aba, self._gerar_ponto)()
 
         def _gerar_recibos_aba_atual(self):

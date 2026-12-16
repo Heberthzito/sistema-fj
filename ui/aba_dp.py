@@ -56,6 +56,7 @@ class AbaDPMixin:
         self.sub_ponto = self.sub_tabview_dp.add("Folha de Ponto")
         self.sub_vrvt = self.sub_tabview_dp.add("Declaração VR/VT")
         self.sub_relacao = self.sub_tabview_dp.add("Relação Alocados")
+        self.sub_alocacao = self.sub_tabview_dp.add("📥 Marcar por PDF")
         self.sub_lote = self.sub_tabview_dp.add("⚡ Gerar em Lote")
 
         # Comprovante Pix e Recibo ficam numa seção própria do menu ("Pix & Recibos").
@@ -518,6 +519,9 @@ class AbaDPMixin:
 
         # --- DP 6: Gerar em lote por empresa (ui/aba_lote.py) ---
         self._setup_subaba_lote(self.sub_lote)
+
+        # --- DP 7: Marcações por obra a partir dos PDFs do mês (ui/aba_alocacao.py) ---
+        self._setup_subaba_alocacao(self.sub_alocacao)
 
     def _empresa_documento_dp(self, selecionados: list) -> str:
         """Empresa usada no nome do arquivo: a da Relação de Alocados ou, se todos forem da mesma, a da planilha."""

@@ -30,7 +30,7 @@ DOC_HOLERITES = "Holerites"
 class AbaLoteMixin:
     # ------------------------------------------------------------------ tela
     def _setup_subaba_lote(self, parent):
-        self.listas_empresas = GerenciadorListas()
+        self.listas_empresas = self._obter_listas_empresas()
         self.vars_listas_lote = {}
 
         # 1. Listas salvas
@@ -131,6 +131,12 @@ class AbaLoteMixin:
         self._renderizar_listas_lote()
 
     # --------------------------------------------------------------- helpers
+    def _obter_listas_empresas(self) -> GerenciadorListas:
+        """Uma só instância para DP, Marcar por PDF e Ficha de EPI."""
+        if getattr(self, "listas_empresas", None) is None:
+            self.listas_empresas = GerenciadorListas()
+        return self.listas_empresas
+
     def _mes_lote(self) -> int:
         texto = self.combo_mes_lote.get().strip().upper()
         for num, nome in MESES_PT.items():
@@ -233,6 +239,8 @@ class AbaLoteMixin:
             return
         self.entry_nome_lista_lote.delete(0, "end")
         self._renderizar_listas_lote()
+        if hasattr(self, "_epi_render_empresas"):
+            self._epi_render_empresas()
         if nome_salvo in self.vars_listas_lote:
             self.vars_listas_lote[nome_salvo].set(True)
             self._atualizar_info_lote()
@@ -242,6 +250,8 @@ class AbaLoteMixin:
         if messagebox.askyesno("Excluir lista", f"Excluir a lista '{nome}'?\n(Os funcionários não são apagados da planilha.)"):
             self.listas_empresas.excluir(nome)
             self._renderizar_listas_lote()
+            if hasattr(self, "_epi_render_empresas"):
+                self._epi_render_empresas()
 
     def _aplicar_lista_na_selecao_dp(self, nome: str):
         """Marca na Folha de Ponto só os funcionários dessa lista (e preenche a empresa da Relação)."""

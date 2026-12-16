@@ -20,6 +20,7 @@ from core.docx_handler import ManipuladorDocx
 from core.gerador_ponto import GeradorFolhaPonto
 from core.conversor_pdf import SessaoWord
 from core.ficha_epi_nova import criar_ficha_epi_nova, FUNCOES_PADRAO, NOME_MODELO_BASE
+from core import alocacao
 from ui.tema import *  # noqa: F401,F403 (cores, fontes e helpers)
 from ui.tema import _normalizar_texto_busca  # noqa: F401
 
@@ -178,15 +179,20 @@ class AbaEPIMixin:
         self.frame_preview_epi.pack_propagate(False)
         self.frame_preview_epi.pack(fill="x", padx=16, pady=(2, 4))
 
+        # Empresas/obras salvas à esquerda (marcam as fichas de quem está nelas) + lista de fichas
+        frame_listas_epi = ctk.CTkFrame(self.tab_epi, fg_color="transparent")
+        frame_listas_epi.pack(fill="both", expand=True, padx=16, pady=4)
+        self._setup_painel_empresas_epi(frame_listas_epi)
+
         self.scroll_epi = ctk.CTkScrollableFrame(
-            self.tab_epi,
+            frame_listas_epi,
             height=240,
             fg_color=COR_FUNDO,
             border_width=1,
             border_color=COR_BORDA,
             corner_radius=10
         )
-        self.scroll_epi.pack(fill="both", expand=True, padx=16, pady=4)
+        self.scroll_epi.pack(side="left", fill="both", expand=True)
 
         self.lbl_vazio_epi = ctk.CTkLabel(
             self.scroll_epi,
@@ -265,6 +271,8 @@ class AbaEPIMixin:
 
         self._filtrar_lista_epi()
         self._atualizar_contagem_epi()
+        if hasattr(self, "scroll_epi_pessoas"):
+            self._epi_render_pessoas()
         if hasattr(self, "_definir_badge_menu"):
             n = len(self.itens_epi)
             self._definir_badge_menu("epi", str(n) if n else "")
@@ -312,10 +320,22 @@ class AbaEPIMixin:
         if not filtrados:
             ctk.CTkLabel(
                 self.frame_preview_epi,
-                text="Nenhum colaborador encontrado para essa pesquisa.",
+                text="Ninguém com esse nome.",
                 font=(FONTE_PADRAO, 11, "bold"),
                 text_color=COR_ALERTA_TEXTO
             ).pack(side="left", padx=12)
+            digitado = self.entry_busca_epi.get().strip()
+            ctk.CTkButton(
+                self.frame_preview_epi,
+                text=f"➕ Criar ficha para \"{digitado[:30]}\"",
+                height=26,
+                corner_radius=6,
+                fg_color=COR_SUCESSO,
+                hover_color=COR_SUCESSO_HOVER,
+                text_color="#ffffff",
+                font=(FONTE_PADRAO, 11, "bold"),
+                command=lambda n=digitado: self._abrir_novo_funcionario_epi(nome_inicial=n)
+            ).pack(side="left", padx=4, pady=5)
             return
 
         ctk.CTkLabel(
@@ -429,7 +449,7 @@ class AbaEPIMixin:
             return os.path.join("modelos", arquivo)
         return None
 
-    def _abrir_novo_funcionario_epi(self):
+    def _abrir_novo_funcionario_epi(self, nome_inicial: str = ""):
         if getattr(self, "_janela_novo_epi", None) is not None and self._janela_novo_epi.winfo_exists():
             self._janela_novo_epi.lift()
             self._janela_novo_epi.focus_force()
@@ -468,6 +488,8 @@ class AbaEPIMixin:
             placeholder_text_color=COR_TEXTO_SUAVE
         )
         entry_nome.pack(fill="x", padx=18)
+        if nome_inicial:
+            entry_nome.insert(0, nome_inicial.upper())
 
         linha = ctk.CTkFrame(card, fg_color="transparent")
         linha.pack(fill="x", padx=18, pady=(8, 0))

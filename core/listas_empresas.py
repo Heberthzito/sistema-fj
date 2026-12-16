@@ -20,7 +20,7 @@ MESES_PT = {1: "JANEIRO", 2: "FEVEREIRO", 3: "MARÇO", 4: "ABRIL", 5: "MAIO", 6:
             7: "JULHO", 8: "AGOSTO", 9: "SETEMBRO", 10: "OUTUBRO", 11: "NOVEMBRO", 12: "DEZEMBRO"}
 
 # Campos que valem a pena guardar (faltas mudam todo mês, então ficam de fora).
-_CAMPOS_FIXOS = ("nome", "empresa", "cargo", "cpf", "cbo", "alocacao")
+_CAMPOS_FIXOS = ("nome", "empresa", "cargo", "cpf", "cbo", "alocacao", "admissao")
 
 
 def normalizar_nome(texto: str) -> str:

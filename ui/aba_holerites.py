@@ -226,6 +226,8 @@ class AbaHoleritesMixin:
         self.btn_hol_abrir.configure(state="normal")
         self.barra_hol.set(0)
         self.lbl_hol_status.configure(text="Falha ao ler o PDF.", text_color=COR_ERRO_TEXTO)
+        if hasattr(self, "_aloc_atualizar_status"):
+            self._aloc_atualizar_status()
         messagebox.showerror("Erro", f"Falha ao ler o PDF:\n{msg}")
 
     def _hol_leitura_concluida(self, res: dict):
@@ -255,6 +257,8 @@ class AbaHoleritesMixin:
         self._hol_preencher_tabela()
         if hasattr(self, "_atualizar_info_lote"):
             self._atualizar_info_lote()  # aba "Gerar em Lote" mostra o PDF carregado
+        if hasattr(self, "_aloc_holerites_lidos"):
+            self._aloc_holerites_lidos()  # aba "Marcar por PDF"
 
     # ----------------------------------------------------------------- tabela
     def _hol_preencher_tabela(self):
