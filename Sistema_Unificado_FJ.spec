@@ -4,7 +4,7 @@ from PyInstaller.utils.hooks import collect_all
 datas = []
 binaries = []
 hiddenimports = ['babel.numbers', 'openpyxl', 'comtypes', 'comtypes.client',
-                 'pdfplumber', 'pypdf', 'ui.aba_sst', 'ui.aba_epi', 'ui.aba_dp', 'ui.aba_lote', 'core.listas_empresas', 'ui.aba_holerites',
+                 'pdfplumber', 'pypdf', 'ui.aba_sst', 'ui.aba_epi', 'ui.aba_dp', 'ui.aba_lote', 'ui.aba_alocacao', 'ui.aba_epi_empresas', 'core.listas_empresas', 'core.alocacao', 'ui.aba_holerites',
                  'ui.aba_programas', 'core.programas_sst', 'core.comparador_programas', 'core.gerador_programas',
                  'ui.aba_pgr_beta', 'core.pgr_beta', 'ui.aba_pcmso_beta', 'core.pcmso_beta',
                  'ui.atualizacao', 'core.atualizador', 'core.versao',
