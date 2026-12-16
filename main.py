@@ -236,6 +236,14 @@ try:
             self._secao_atual = None
             self.mostrar_secao("inicio")
 
+        def report_callback_exception(self, exc, val, tb):
+            """Erro dentro de um clique: grava no log e avisa (no .exe não há console)."""
+            logging.error("Erro em ação da tela:\n" + "".join(traceback.format_exception(exc, val, tb)))
+            try:
+                messagebox.showerror("Erro", f"Algo deu errado:\n{val}\n\nDetalhes em erros_sistema.log.")
+            except Exception:
+                pass
+
         def mostrar_secao(self, chave: str):
             if chave == self._secao_atual:
                 return
@@ -267,6 +275,8 @@ try:
                 self.lbl_dica_busca.pack(side="right", padx=(0, 4 if acao else 28))
             if chave == "inicio":
                 self._atualizar_inicio()
+            if chave == "epi" and hasattr(self, "_epi_render_empresas"):
+                self._epi_render_empresas()  # mostra as marcações salvas no DP
 
         def _acoes_secao(self) -> dict:
             return {
