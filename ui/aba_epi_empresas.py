@@ -77,8 +77,20 @@ class AbaEPIEmpresasMixin:
         antes = set(self._epi_empresas_marcadas())
         self.vars_epi_empresas = {}
         listas = self._obter_listas_empresas()
+        listas.listas = listas._ler()  # relê o arquivo (pode ter sido salvo em outra aba)
         nomes = listas.nomes()
-        if not nomes:
+        pendentes = [o for o, v in getattr(self, "aloc_vars_salvar", {}).items()
+                     if v.get() and getattr(self, "aloc_obras", {}).get(o)]
+        if pendentes and not getattr(self, "aloc_salvas", True):
+            aviso = ctk.CTkFrame(self.scroll_epi_empresas, fg_color="transparent")
+            aviso.pack(fill="x", padx=2, pady=(2, 6))
+            ctk.CTkLabel(aviso, text=f"⚠ {len(pendentes)} obra(s) montada(s) em Marcar por PDF\nainda não foram salvas.",
+                         font=(FONTE_PADRAO, 11, "bold"), text_color=COR_ALERTA_TEXTO, justify="left",
+                         anchor="w").pack(fill="x")
+            ctk.CTkButton(aviso, text="💾 Salvar agora", height=28, fg_color=COR_SUCESSO,
+                          hover_color=COR_SUCESSO_HOVER, text_color="#ffffff", font=(FONTE_PADRAO, 11, "bold"),
+                          corner_radius=8, command=self._aloc_salvar).pack(anchor="w", pady=(4, 0))
+        if not nomes and not (pendentes and not getattr(self, "aloc_salvas", True)):
             ctk.CTkLabel(self.scroll_epi_empresas, text="Nenhuma ainda. Monte em\nDepto Pessoal > Marcar por PDF.",
                          font=(FONTE_PADRAO, 11), text_color=COR_TEXTO_SUAVE, justify="left").pack(pady=8)
         for nome in nomes:

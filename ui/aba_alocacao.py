@@ -27,6 +27,7 @@ class AbaAlocacaoMixin:
         self.aloc_vars_salvar = {}    # obra -> BooleanVar
         self.aloc_obra_atual = None
         self._aloc_lendo = False
+        self.aloc_salvas = True  # nada montado ainda
 
         # 1. PDFs
         card = ctk.CTkFrame(parent, fg_color=COR_CARD, border_width=1, border_color=COR_BORDA, corner_radius=10)
@@ -202,6 +203,7 @@ class AbaAlocacaoMixin:
             self.aloc_obras[SEM_OBRA] = list(res["sem_obra"])
         self.aloc_vars_salvar = {obra: ctk.BooleanVar(value=obra != SEM_OBRA) for obra in self.aloc_obras}
         self.aloc_obra_atual = next(iter(self.aloc_obras), None)
+        self.aloc_salvas = False
         self._aloc_render_obras()
         if not self.aloc_obras:
             messagebox.showwarning("Aviso", "Não achei nenhuma obra nem funcionário nesse PDF.")
@@ -291,10 +293,12 @@ class AbaAlocacaoMixin:
 
     # ---------------------------------------------------------------- edição
     def _aloc_remover(self, idx):
+        self.aloc_salvas = False
         del self.aloc_obras[self.aloc_obra_atual][idx]
         self._aloc_render_obras()
 
     def _aloc_mover(self, idx, destino):
+        self.aloc_salvas = False
         if destino not in self.aloc_obras:
             return
         func = self.aloc_obras[self.aloc_obra_atual].pop(idx)
@@ -303,6 +307,7 @@ class AbaAlocacaoMixin:
         self._aloc_render_obras()
 
     def _aloc_renomear_obra(self):
+        self.aloc_salvas = False
         antigo = self.aloc_obra_atual
         novo = " ".join(self.entry_aloc_nome_obra.get().split()).upper()
         if not antigo or not novo or novo == antigo:
@@ -321,6 +326,7 @@ class AbaAlocacaoMixin:
         self._aloc_render_obras()
 
     def _aloc_adicionar_pessoa(self):
+        self.aloc_salvas = False
         nome = " ".join(self.entry_aloc_add.get().split())
         obra = self.aloc_obra_atual
         if not nome:
@@ -377,8 +383,13 @@ class AbaAlocacaoMixin:
             msg += f"\n\n⚠ Ainda há {conferir} nome(s) em amarelo/vermelho para conferir."
         if not messagebox.askyesno("Salvar marcações", msg):
             return
-        for obra in marcadas:
-            listas.salvar(obra, self.aloc_obras[obra])
+        try:
+            for obra in marcadas:
+                listas.salvar(obra, self.aloc_obras[obra])
+        except Exception as e:
+            messagebox.showerror("Erro", f"Não consegui salvar as marcações:\n{e}")
+            return
+        self.aloc_salvas = True
         if hasattr(self, "_renderizar_listas_lote"):
             self._renderizar_listas_lote()
             for obra in marcadas:
