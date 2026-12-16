@@ -37,6 +37,9 @@ LIMITE_NOTA = 0.72  # 0..1: abaixo disso o nome não é ligado a ninguém
 LIMITE_SOBRA = 0.6  # 2ª rodada: só entre quem sobrou dos dois lados (sempre fica para conferir)
 LIMITE_EXATO = 0.97  # acima disso não precisa conferir
 
+# Quem tem holerite e não está em nenhuma obra da lista fica alocado na própria empresa.
+OBRA_PADRAO = "FJ SERVICO E PINTURA LTDA"
+
 # Função da ficha de EPI conforme o cargo do holerite.
 FUNCAO_POR_CARGO = (("ENCARREG", "ENCARREGADO DE OBRAS"), ("PINTOR", "PINTOR DE OBRAS"))
 FUNCAO_PADRAO = "SERVENTE DE OBRAS"
@@ -215,7 +218,9 @@ def montar_alocacao(linhas_alocados: List[str], registros_holerites: List[dict])
             titulo = _limpar_titulo(linha)
             if not titulo:
                 continue
-            if ultimo_tipo == "titulo" and obra_atual and (
+            if normalizar_nome(titulo).startswith("FJ SERVI"):
+                titulo = OBRA_PADRAO  # sempre o mesmo nome, para a lista do mês seguinte substituir a anterior
+            if ultimo_tipo == "titulo" and obra_atual and obra_atual != OBRA_PADRAO and (
                     titulo in _CONTINUACAO_TITULO or len(titulo.split()) == 1):
                 obra_atual = f"{obra_atual} {titulo}"  # título quebrado em duas linhas
             else:
@@ -280,10 +285,13 @@ def montar_alocacao(linhas_alocados: List[str], registros_holerites: List[dict])
             lista.append(_novo_func(None, escrito, 0.0, obs))
             nao_achados.append((obra, escrito))
 
-    # 3) Quem tem holerite e não apareceu em nenhuma obra.
-    sem_obra = [_novo_func(r, "", 1.0) for n, r in holerites.items() if n not in usados]
-    sem_obra.sort(key=lambda f: f["nome"])
-    return {"obras": obras, "sem_obra": sem_obra, "nao_achados": nao_achados}
+    # 3) Quem tem holerite e não apareceu em nenhuma obra fica na própria FJ.
+    sem_obra = [_novo_func(r, "", 1.0, "não estava na lista: ficou na FJ")
+                for n, r in holerites.items() if n not in usados]
+    if sem_obra:
+        obras.setdefault(OBRA_PADRAO, []).extend(sem_obra)
+        obras[OBRA_PADRAO].sort(key=lambda f: f["nome"])
+    return {"obras": obras, "sem_obra": [], "nao_achados": nao_achados}
 
 
 # ---------------------------------------------------------------------------

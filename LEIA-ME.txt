@@ -128,7 +128,7 @@ MARCAR POR PDF (Depto Pessoal > "Marcar por PDF")
 - Cada obra da lista vira uma marcação. Nomes escritos errado ou incompletos ("Vitor Gabriel",
   "Uesyo") são ligados ao holerite mais parecido e ficam em amarelo para conferir; vermelho = sem holerite.
 - Dá para mover pessoas entre obras, excluir, adicionar e renomear a obra. Quem tem holerite e não está
-  na lista fica em "SEM OBRA". "Salvar marcações" grava as obras em "Gerar em Lote" e na Ficha de EPI.
+  em nenhuma obra da lista vai para a FJ SERVICO E PINTURA. "Salvar marcações" grava as obras em "Gerar em Lote" e na Ficha de EPI.
 
 FICHA DE EPI POR EMPRESA (painel "Empresas / obras" na Ficha de EPI)
 - Marque uma empresa: as fichas de todos dela são marcadas e as pessoas aparecem ao lado para conferir.
